@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "slino",
-  "version": "1.2.2",
-  "description": "Turn chats into notes and tasks. Track projects on boards and calendars, or build interactive apps in Slino.",
+  "version": "1.2.3",
+  "description": "Slino is the workspace for people and AI agents. Write and track anything in pages, boards and small apps. Any AI can build and edit them with you.\n\nTurn conversations into notes, plans into project boards, and ideas into interactive apps. Ask your AI to build a launch tracker, organize your reading list, or turn your study notes into flashcards.\n\nYou and your AI work on the same pages. Edit anything yourself, see who changed what, and undo any change.",
   "author": {
     "name": "Slino",
     "email": "support@slino.app",
@@ -23,8 +23,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Slino",
-        "shortDescription": "Save chats as notes and tasks",
-        "longDescription": "Ask ChatGPT to save the decisions from a conversation in Slino and turn the next steps into tasks. Track those tasks on a board by status or see their due dates on a calendar. Later, ask what's overdue or mark a task done without leaving the chat.\n\nChatGPT can also build an App View, a small interactive app that uses your Slino Pages. For example, turn a vocabulary list into a flashcard quiz you can open in Slino.\n\nYou and ChatGPT edit the same Pages. Page history shows who changed what and lets you restore earlier versions. You can also recover Pages from the trash.\n\nYou need a Slino account. You choose which workspaces ChatGPT can access and whether it can make changes. ChatGPT can't permanently delete Pages.",
+        "shortDescription": "Workspace for people and AI",
+        "longDescription": "Slino is the workspace for people and AI agents. Write and track anything in pages, boards and small apps. Any AI can build and edit them with you.\n\nTurn conversations into notes, plans into project boards, and ideas into interactive apps. Ask your AI to build a launch tracker, organize your reading list, or turn your study notes into flashcards.\n\nYou and your AI work on the same pages. Edit anything yourself, see who changed what, and undo any change.\n\nYou need a Slino account. You choose which workspaces ChatGPT can access and whether it can make changes. ChatGPT can't permanently delete Pages.",
         "developerName": "Slino",
         "category": "Productivity",
         "capabilities": [
@@ -105,7 +105,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "The listing now shows how to turn a conversation into a project board or a vocabulary list into a flashcard quiz. This update changes the descriptions only."
+        "release_notes": "The updated listing explains how you and your AI can build and edit pages, boards and small apps together in Slino. Tools and permissions are unchanged."
       }
     }
   }

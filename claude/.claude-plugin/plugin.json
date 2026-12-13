@@ -1,8 +1,8 @@
 {
   "name": "slino",
   "displayName": "Slino",
-  "version": "1.2.2",
-  "description": "Turn chats into notes and tasks. Track projects on boards and calendars, or build interactive apps in Slino.",
+  "version": "1.2.3",
+  "description": "Slino is the workspace for people and AI agents. Write and track anything in pages, boards and small apps. Any AI can build and edit them with you.\n\nTurn conversations into notes, plans into project boards, and ideas into interactive apps. Ask your AI to build a launch tracker, organize your reading list, or turn your study notes into flashcards.\n\nYou and your AI work on the same pages. Edit anything yourself, see who changed what, and undo any change.",
   "author": {
     "name": "Slino",
     "email": "support@slino.app",
