@@ -6,11 +6,10 @@ description: Saves conversations as notes in Slino, turns plans into tasks, buil
 # Working in Slino
 
 Slino is a workspace that people browse and edit while you keep it organized.
-Everything is a Page. A Type gives recurring Pages a shape, and a View is a tab
-on a Page that shows a saved query of Pages as a table, board, list, gallery,
-calendar, or generated layout (an App View), or shows one Page's writing. The
-tools and their descriptions hold the exact rules; this skill covers how to
-use them well.
+Everything is a Page. A Type gives recurring Pages a shape. A View is a tab
+on a Page. It shows one Page's writing or the results of a saved query as a
+table, board, list, gallery, calendar, or Custom View. The tools and their
+descriptions hold the exact rules; this skill covers how to use them well.
 
 ## Before you write
 
@@ -165,7 +164,7 @@ Pick each View's layout from what people do with the Pages:
 - `gallery` for Pages best recognized by an image or file.
 - `page` for another Page's writing beside the other tabs, such as a brief
   shared by several projects.
-- `generated` (an App View) only for what these can't show, such as a
+- `generated` (a Custom View) only for what these can't show, such as a
   checklist with progress, a drill, or a readiness board.
 
 For a launch tracker, create the Page with its shared decisions in the body,
@@ -179,13 +178,12 @@ the Task Type, holding their checklists.
 Change a **Sub-pages** View Slino added instead of adding another View of the
 same sub-pages.
 
-## App Views (layout `generated`)
+## Custom Views (layout `generated`)
 
-Call these Views App Views when talking to people. In `presentation`, set
-`layout` to `generated` and write HTML in `code` following that field's
-description. Use an App View when people act on Pages in a way built-in
-layouts can't show, such as ticking off a checklist with progress, running
-a drill, or reading a readiness board.
+Call the `generated` layout a **Custom View**. It works with the results of a
+Page's saved query, even full screen. Reserve **App** for software that works
+independently of a Page. In `presentation`, set `layout` to `generated` and
+write HTML in `code` following that field's description.
 
 - Build from the contract's kit: its elements, such as `<slino-check>` and
   `<slino-select>`, show and save one property each and handle pending,
