@@ -191,6 +191,9 @@ write HTML in `code` following that field's description.
   and boards. Write your own controls and CSS only for what the kit lacks;
   layouts then stay short, consistent with Slino, and correct when a save is
   refused.
+- Keep controls in place as lists grow or shrink. Preserve the sections people
+  opened or closed when switching modes. For slides, follow the full-screen
+  centering example in the `code` description so inline sizing still works.
 - A layout saves only Page properties, so keep everything worth keeping
   there. Add the properties to the Type first, such as a Done checkbox or a
   Last reviewed date.
