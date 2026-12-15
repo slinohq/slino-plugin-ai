@@ -114,6 +114,8 @@ Each call is a network round trip, so use as few as the task needs.
 
 - Batch related changes into one `create_pages` or `patch_pages` call so they
   succeed or fail together.
+- When a `patch_pages` edit depends on a Type definition, such as a Select
+  option, pass that Type's `version` as `expectedTypeVersion` on the patch.
 - Edit part of a long body with `bodyEdits` instead of resending all of it.
   Never drop text the user did not ask you to remove.
 - Bodies are standard Markdown. Underline and highlight, which Markdown
@@ -202,8 +204,17 @@ write HTML in `code` following that field's description.
   such as a quick capture or a dependent Task. The View's filters supply the
   rest, so build the form from the values the View shows.
 - Set `properties` as well. Slino shows those columns as a table when the
-  layout fails to load, and other chats, including `show_pages`, show the
-  View as that table. Link the Page so the user opens the layout in Slino.
+  layout cannot run. In ChatGPT and Claude, `show_pages` can display the
+  layout on its owning Page. Layouts that need Page bodies, files, related
+  Pages, members, viewer details or change history use the table.
+- For in-chat edits, use `<slino-check>` or buttons that set one Select
+  option on one result. Other kit fields display their values read-only.
+  Link the Page to open the full layout and submit creation forms in Slino.
+- `list_views` returns `canEditPages: false` for a read-only connection. To
+  run the query for the layout you read, pass its `version` as
+  `expectedViewVersion` with `viewId` to `query_pages`. On `VERSION_CONFLICT`,
+  read the View again. If `layoutTypesIncomplete` is true, the response fits
+  only the Types of the returned Pages. Show the table instead of the layout.
 - Build a large layout in steps. Create the View with a working core, such as
   the main list and its one primary action, then add each further section
   with `codeEdits` in `patch_views`. Small steps are easier to get right, and
@@ -313,8 +324,9 @@ minutes. Your comments and edits never notify the person you act for.
 - `INVALID_PROPERTIES`: check the Type's property keys, kinds, and option IDs,
   calling `list_types` if you don't have its current definition. Member
   values must be user IDs of current members from `list_workspaces`.
-- `TYPE_VERSION_CONFLICT`: list the Type again and resend its complete
-  `propertyDefinitions`.
+- `TYPE_VERSION_CONFLICT`: read the Type again. For `patch_pages`, check that
+  the property and choice still fit before retrying. For `patch_types`,
+  reapply the change to the complete current `propertyDefinitions`.
 - `TYPE_NAME_TAKEN`: that Type already exists; use it.
 - `TYPE_PREFIX_TAKEN`: another Type reserved that prefix in this workspace. Choose a different prefix.
 - `PAGE_KIND_CONFLICT`: a Page's Overview tab can't be moved to trash, and a
