@@ -112,6 +112,8 @@ Each call is a network round trip, so use as few as the task needs.
 
 ## Writing
 
+- Before the first Page, Type or View write, call `start_change_group` with a short title describing the work, never the prompt or conversation. Use a fresh group for each user request in each workspace. Pass its `changeGroupId` on every create, patch, trash and revision restore for those objects. Each call saves immediately.
+- After the last write, call `finish_change_group`. If a group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before making further changes. If asked how to review or undo the request, point to the affected Page’s history (including Views) or Type history.
 - Batch related changes into one `create_pages` or `patch_pages` call so they
   succeed or fail together.
 - When a `patch_pages` edit depends on a Type definition, such as a Select
