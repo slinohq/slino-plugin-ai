@@ -198,6 +198,9 @@ write HTML in `code` following that field's description.
 - A layout saves only Page properties, so keep everything worth keeping
   there. Add the properties to the Type first, such as a Done checkbox or a
   Last reviewed date.
+- A layout's form can add a Page that matches the View with `slino.create`,
+  such as a quick capture or a dependent Task. The View's filters supply the
+  rest, so build the form from the values the View shows.
 - Set `properties` as well. Slino shows those columns as a table when the
   layout fails to load, and other chats, including `show_pages`, show the
   View as that table. Link the Page so the user opens the layout in Slino.
