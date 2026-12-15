@@ -22,8 +22,8 @@ descriptions hold the exact rules; this skill covers how to use them well.
    with related Pages. If that still leaves a choice, prefer the workspace
    where the user is the only member (`memberCount` is 1). Ask if you still
    cannot pick one. Name the workspace you used in your reply.
-2. Look before creating. Call `query_pages` with `search` for the subject.
-   Its result includes the full Types of the Pages it returns, with option
+2. Look before creating. For a short ID like `SLI-123` or `sli123`, even at the start of a branch name or PR title, call `query_pages` with `shortId` instead of `search`. It checks every depth, including earlier IDs (`matchedShortId`). Use the returned `id` for reads, edits, and relations, and `shortId` for the current label. For a subject, use `search`.
+   The result includes the full Types of the Pages it returns, with option
    IDs. If you need a Type and the results do not include a suitable one, call
    `list_types` before creating a Type. Update an existing Page instead of
    creating a near duplicate.
@@ -124,6 +124,7 @@ Each call is a network round trip, so use as few as the task needs.
 - Use a Type when the user will have several Pages of the same kind, such as
   tasks, contacts, or books. Extend an existing Type instead of creating a
   similar one.
+- For automatic numbering, set `shortIdPrefix` on the Type with `create_types` or `patch_types`, not a property on each Page. Use 1–8 ASCII letters, stored uppercase. Set it to `null` to disable numbering.
 - Select values are option IDs from the Type definition, never labels: send
   `{type: "text", value: OPTION_ID}`, or a text list of IDs for multi-select.
   Add a missing choice to the Type with `patch_types` first.
@@ -312,6 +313,7 @@ minutes. Your comments and edits never notify the person you act for.
 - `TYPE_VERSION_CONFLICT`: list the Type again and resend its complete
   `propertyDefinitions`.
 - `TYPE_NAME_TAKEN`: that Type already exists; use it.
+- `TYPE_PREFIX_TAKEN`: another Type reserved that prefix in this workspace. Choose a different prefix.
 - `PAGE_KIND_CONFLICT`: a Page's Overview tab can't be moved to trash, and a
   Page has only one; clear the body to hide it instead.
 - `INVALID_BODY_EDIT` or `INVALID_CODE_EDIT`: read the current body or code
