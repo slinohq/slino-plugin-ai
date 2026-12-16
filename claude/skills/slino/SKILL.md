@@ -207,8 +207,12 @@ write HTML in `code` following that field's description.
   rest, so build the form from the values the View shows.
 - Set `properties` as well. Slino shows those columns as a table when the
   layout cannot run. In ChatGPT and Claude, `show_pages` can display the
-  layout on its owning Page. Layouts that need Page bodies, files, related
-  Pages, members, viewer details or change history use the table.
+  layout on its owning Page. The widget loads up to 500 matches automatically
+  and says when more match. If 50 batches aren't enough, it shows a table
+  with Load more. For a complete count, run `query_pages` with
+  `viewId` and follow `nextCursor` until it is null. Layouts that need Page
+  bodies, files, related Pages, members, viewer details or change history
+  use the table.
 - For in-chat edits, use `<slino-check>` or buttons that set one Select
   option on one result. Other kit fields display their values read-only.
   Link the Page to open the full layout and submit creation forms in Slino.
