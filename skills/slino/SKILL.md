@@ -210,6 +210,10 @@ write HTML in `code` following that field's description.
 - Use `<slino-relation>` and `<slino-member>` for a result's relations and
   people, single or list. Slino searches eligible Pages beyond the results
   and current members, so the layout needs no directory or broader query.
+- For search, paging and complete totals in Slino, use `slino.query` as
+  described in `code`. `slino.summary` covers every match even when
+  `slino.truncated` says only some rows are loaded. Let people open the
+  original Pages behind each total by narrowing the query.
 - Keep controls in place as lists grow or shrink. Preserve the sections people
   opened or closed when switching modes. For slides, follow the full-screen
   centering example in the `code` description so inline sizing still works.
@@ -223,8 +227,8 @@ write HTML in `code` following that field's description.
   layout on its owning Page. The widget loads up to 500 matches automatically
   and says when more match. If 50 batches aren't enough, it shows a table
   with Load more. For a complete count, run `query_pages` with
-  `viewId` and follow `nextCursor` until it is null. Layouts that need Page
-  bodies, files, related Pages, members, viewer details or change history
+  `viewId` and follow `nextCursor` until it is null. Layouts that need
+  `slino.query`, Page bodies, files, related Pages, members, viewer details or change history
   use the table.
 - For in-chat edits, use `<slino-check>` or buttons that set one Select
   option on one result. Other kit fields display their values read-only.
