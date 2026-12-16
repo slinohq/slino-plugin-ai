@@ -213,9 +213,8 @@ write HTML in `code` following that field's description.
 - Keep controls in place as lists grow or shrink. Preserve the sections people
   opened or closed when switching modes. For slides, follow the full-screen
   centering example in the `code` description so inline sizing still works.
-- A layout saves only Page properties, so keep everything worth keeping
-  there. Add the properties to the Type first, such as a Done checkbox or a
-  Last reviewed date.
+- Use `<slino-page editable page="${page.id}"></slino-page>` to let people rename a result in Slino. For body edits, open the Page in its native editor.
+- Keep other lasting changes in Page properties. Add them to the Type first, such as a Done checkbox or a Last reviewed date.
 - A layout's form can add a Page that matches the View with `slino.create`,
   such as a quick capture or a dependent Task. The View's filters supply the
   rest, so build the form from the values the View shows.
