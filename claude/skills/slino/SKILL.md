@@ -116,7 +116,8 @@ Each call is a network round trip, so use as few as the task needs.
 ## Writing
 
 - Before the first Page, Type or View write, call `start_change_group` with a short title describing the work, never the prompt or conversation. Use a fresh group for each user request in each workspace. Pass its `changeGroupId` on every create, patch, trash and revision restore for those objects. Each call saves immediately.
-- After the last write in each workspace, call `finish_change_group` once with the `workspaceId` and `changeGroupId` returned together by `start_change_group`. If a group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before making further changes. If asked how to review or undo the request, point to the affected Page’s history (including Views) or Type history.
+- After the last write in each workspace, call `finish_change_group` once with the `workspaceId` and `changeGroupId` returned together by `start_change_group`. If a group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before making further changes.
+- Only when `finish_change_group` returns `review`, end your reply with one link per returned review: `[N pages changed in Slino](url)`. Use `review.pageCount` and `review.url` exactly. The changes are saved; don’t ask for approval. If asked how to review or undo changes without a link, point to the affected Page’s history (including Views) or Type history.
 - Batch related changes into one `create_pages` or `patch_pages` call so they
   succeed or fail together.
 - Archive only when asked, never just because a Task is Done. Use `patch_pages`
@@ -421,9 +422,12 @@ Fix the cause and retry once; if it still fails, tell the user what failed.
 
 ## Finishing
 
-Link every Page you mention, create, or change using its `url`. Call
-`show_pages` only when the user asks to see, show, or preview Pages here in
-the chat, once at the end with the final Pages. Otherwise the link is enough.
+If you changed one Page, link it. If you changed several, summarize the result
+and list the Pages only if asked. Use each Page’s `url` whenever you mention
+it. Use the count from `finish_change_group` only in the review link.
+
+Call `show_pages` only when the user asks to see, show, or preview Pages here
+in the chat, once at the end with the final Pages.
 
 ## Common requests
 
