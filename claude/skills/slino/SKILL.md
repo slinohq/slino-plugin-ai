@@ -106,7 +106,9 @@ Each call is a network round trip, so use as few as the task needs.
   keeps 30 days; on `CURSOR_EXPIRED`, query Pages by `updatedAt` and start
   again without a cursor.
 - Read bodies only when the task needs the text. Summaries and lists can use
-  `bodyPreview`; `read_pages` takes up to five Pages per call.
+  `bodyPreview`; `read_pages` takes up to five Pages per call. For the full
+  text, pass each Page's `nextBodyOffset` back as its `bodyOffset` until
+  `nextBodyOffset` is null for that Page.
 - Make independent reads at the same time when your client allows it.
 - Trust write results. They return each Page's new `version` and `url`; use
   them for the next patch and your reply instead of querying again.
@@ -114,7 +116,7 @@ Each call is a network round trip, so use as few as the task needs.
 ## Writing
 
 - Before the first Page, Type or View write, call `start_change_group` with a short title describing the work, never the prompt or conversation. Use a fresh group for each user request in each workspace. Pass its `changeGroupId` on every create, patch, trash and revision restore for those objects. Each call saves immediately.
-- After the last write, call `finish_change_group`. If a group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before making further changes. If asked how to review or undo the request, point to the affected Page’s history (including Views) or Type history.
+- After the last write in each workspace, call `finish_change_group` once with the `workspaceId` and `changeGroupId` returned together by `start_change_group`. If a group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before making further changes. If asked how to review or undo the request, point to the affected Page’s history (including Views) or Type history.
 - Batch related changes into one `create_pages` or `patch_pages` call so they
   succeed or fail together.
 - Archive only when asked, never just because a Task is Done. Use `patch_pages`
