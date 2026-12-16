@@ -196,6 +196,9 @@ write HTML in `code` following that field's description.
   and boards. Write your own controls and CSS only for what the kit lacks;
   layouts then stay short, consistent with Slino, and correct when a save is
   refused.
+- Use `<slino-relation>` and `<slino-member>` for a result's relations and
+  people, single or list. Slino searches eligible Pages beyond the results
+  and current members, so the layout needs no directory or broader query.
 - Keep controls in place as lists grow or shrink. Preserve the sections people
   opened or closed when switching modes. For slides, follow the full-screen
   centering example in the `code` description so inline sizing still works.
