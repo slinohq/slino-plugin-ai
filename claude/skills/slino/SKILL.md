@@ -92,6 +92,7 @@ Each call is a network round trip, so use as few as the task needs.
 - Let the server filter. Use `typeId`, `propertyEquals`, `propertyContains`,
   `parentId`, `sort`, and a small `limit` instead of fetching broadly and
   filtering the results yourself.
+- `query_pages` includes active and archived Pages by default (`archiveFilter: "all"`). Use `"active"` for current work or `"archived"` for the archive. `deletionFilter` controls trash separately and excludes it by default. With `viewId`, omit both filters and use the View's settings.
 - `read_pages` returns each Page's `changedAt`: when each property took its
   current value. To find when something happened, such as Tasks finished this
   month, filter with a `changed` condition and the user's `timeZone`, which
@@ -116,6 +117,12 @@ Each call is a network round trip, so use as few as the task needs.
 - After the last write, call `finish_change_group`. If a group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before making further changes. If asked how to review or undo the request, point to the affected Page’s history (including Views) or Type history.
 - Batch related changes into one `create_pages` or `patch_pages` call so they
   succeed or fail together.
+- Archive only when asked, never just because a Task is Done. Use `patch_pages`
+  with `archived: true` to archive or `archived: false` to unarchive each
+  requested Page. Sub-pages stay as they are. Use `restore` only for trash.
+  Page results and `list_changes` events carry `archivedAt`, null when not
+  archived. Events and revisions flag archive changes (including a View's
+  archive filter) with `archiveChanged: true`, separate from `changedFields`.
 - When a `patch_pages` edit depends on a Type definition, such as a Select
   option, pass that Type's `version` as `expectedTypeVersion` on the patch.
 - Edit part of a long body with `bodyEdits` instead of resending all of it.
@@ -182,6 +189,8 @@ the Task Type, holding their checklists.
 
 Change a **Sub-pages** View Slino added instead of adding another View of the
 same sub-pages.
+
+Views that list Pages default to `presentation.archiveFilter: "active"`. Use `"all"` to include archived Pages or `"archived"` for archived Pages only. Omitting the field in `patch_views` keeps the saved choice. Archived-only Views have no New action; omit creation forms because `slino.create` rejects with `VIEW_FILTER_CONFLICT`.
 
 ## Custom Views (layout `generated`)
 
@@ -384,7 +393,7 @@ Fix the cause and retry once; if it still fails, tell the user what failed.
   changes nothing else. A null `previousRevisionId` means the version before
   it wasn't kept. `scope: "layout"` restores only layout code, and is the
   only scope for versions whose `view` is null. Restoring a Page revision
-  never changes its Views.
+  never changes its Views, location, or archive state.
 - Types have history too. To undo a Type change, such as a renamed or
   recolored option or a removed property, call `list_type_revisions`, whose
   `changes` say what each revision changed, read a candidate with
@@ -395,7 +404,7 @@ Fix the cause and retry once; if it still fails, tell the user what failed.
   `patch_pages`. `trash_views` is reversible too: a trashed View keeps its
   filters and layout code, `list_views` with `deletionFilter: "trashed"`
   finds it, and `patch_views` with `restore: true` puts it back in its tab.
-  `trash_types` moves a Type no active Page uses to trash, such as one you
+  `trash_types` moves a Type no active or archived Page uses to trash, such as one you
   made by mistake; trashed Pages keep it, `list_types` with
   `deletionFilter: "trashed"` finds it, and `patch_types` with
   `restore: true` brings it back. A trashed Type keeps its names, so
