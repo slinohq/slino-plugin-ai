@@ -316,14 +316,11 @@ People and agents discuss a Page in comment threads, apart from its content.
 - Before working on a Page with open threads, read them with
   `list_comments`; they often hold the request or its answer. With
   `mentioningMe` and `since`, the same call finds what people asked of you.
-- Put questions, review notes, and reports of finished work in a comment
-  with `create_comments`, not in the body. Quote the exact sentence it is
-  about as people read it, without Markdown markup, unique in the current
-  body, or omit the quote for the whole Page.
-  Mention a member as `[@Name](/members/USER_ID)`, with IDs from
-  `list_workspaces`.
-- When you finish what a thread asked, reply in it, then resolve it with
-  `patch_comments`. Leave other people's threads open unless asked.
+- Put questions, review notes, and reports of finished work in `create_comments`, not in the body. Mention a member as `[@Name](/members/USER_ID)`, with IDs from `list_workspaces`.
+- For a Page, send `pageId` and `body`. To discuss one of its Views, add `viewId` from `list_views`. Omit `viewId` for the Page's own text tab.
+- For a passage, set `quote.text` to text that appears exactly once in the current body, as people read it without Markdown markup. Create and list the thread on the Page that owns the text. If another Page shows it through a linked View, you can include that `viewId` when creating the thread. In the result, `viewPageId` identifies the other Page.
+- Link a discussion with its `url` from `list_comments` or `create_comments`. If `viewName` remains but `viewId` is null, the View is no longer available for this thread. The link still opens the discussion.
+- When you finish what a thread asked, reply with just `threadId` and `body`, then resolve it with `patch_comments`. Leave other people's threads open unless asked.
 - `quoteFound: false` means the quoted text has since changed or gone.
 - `omittedComments` counts comments left out of a long thread so the result
   fits; it keeps the first comment and as many of the latest as fit.
@@ -359,6 +356,7 @@ minutes. Your comments and edits never notify the person you act for.
   several places.
 - `INVALID_COMMENT_QUOTE`: read the body again and quote text copied exactly
   from one paragraph or list item, longer if it appears more than once.
+- `VIEW_NOT_ACCESSIBLE` from `create_comments`: check `list_views` on the View's Page. A quote needs a linked View still showing the quoted Page, or no `viewId`.
 - `INVALID_COVER`: use a built-in cover name, or upload the image and use its
   file ID; other files can't be covers.
 - `MEMBER_NOT_ACCESSIBLE`: notify only members, by the user IDs
