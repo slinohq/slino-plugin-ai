@@ -27,8 +27,14 @@ descriptions hold the exact rules; this skill covers how to use them well.
    IDs. If you need a Type and the results do not include a suitable one, call
    `list_types` before creating a Type. Update an existing Page instead of
    creating a near duplicate.
-3. Find the right parent. Tasks belong under their project, lessons under
-   their course. Only places people navigate to belong at the top level.
+3. Follow the workspace’s existing structure. A Task can link to a Project through a relation and keep its own access. Create it under the Project when it should inherit the Project’s access.
+
+## Page access
+
+- To check who can read or edit a Page, call `read_page_access` with `workspaceId` and `pageId`. For `audience: "workspace"`, every member can edit. For `"restricted"`, match the `userId` values in `grants` to members from `list_workspaces`. `ownerId` identifies the owner. A link, assignment or sidebar entry grants nothing.
+- In `create_pages`, omit `visibility` to use the defaults. Top-level Pages use the Type's `defaultVisibility` or, for `"default"` or no Type, the workspace's `defaultVisibility` from `list_workspaces`. Create the parent first, then use its `id` as each sub-page's `parentId`. Sub-pages inherit the parent's access regardless of Type.
+- When the user specifies the audience, set `visibility` per new Page: `"private"` for only them, `"workspace"` for everyone in the workspace, or `"inherit"` with a parent. Under a restricted parent, only inheritance is available. If that audience doesn't fit, ask where to create the Page instead.
+- Moving a Page or changing its Type preserves its audience. Only people in Slino can change existing access or set Type and workspace defaults.
 
 ## A new workspace
 
@@ -227,7 +233,9 @@ write HTML in `code` following that field's description.
 - For in-chat edits, use `<slino-check>` or buttons that set one Select
   option on one result. Other kit fields display their values read-only.
   Link the Page to open the full layout and submit creation forms in Slino.
-- `list_views` returns `canEditPages: false` for a read-only connection. To
+- `list_views` returns `canEditPages: false` for a read-only connection.
+  Even with a writable connection, keep individual View results with
+  `canEdit: false` read-only. The kit does this for you. To
   run the query for the layout you read, pass its `version` as
   `expectedViewVersion` with `viewId` to `query_pages`. On `VERSION_CONFLICT`,
   read the View again. If `layoutTypesIncomplete` is true, the response fits
@@ -288,9 +296,7 @@ file ID or to a built-in color or gradient by name, such as `blue` or `ocean`;
 
 ## The sidebar
 
-Below each member's own Favorites, Slino's sidebar shows one Pages list that
-every member of the workspace sees. Workspace owners and admins arrange it: any
-Page, top-level or not, and any View as its own row.
+Below Favorites, members see only the Pages and Views they can open. Owners and admins arrange this list. In a team workspace they can add only workspace-wide Pages and their Views. Check `kind` in `list_workspaces`, regardless of member count.
 
 - Read it with `read_sidebar`. `canEdit` says whether you may change it.
 - Change it with `patch_sidebar` only when the user asks for something to be
@@ -390,12 +396,7 @@ Fix the cause and retry once; if it still fails, tell the user what failed.
   it wasn't kept. `scope: "layout"` restores only layout code, and is the
   only scope for versions whose `view` is null. Restoring a Page revision
   never changes its Views, location, or archive state.
-- Types have history too. To undo a Type change, such as a renamed or
-  recolored option or a removed property, call `list_type_revisions`, whose
-  `changes` say what each revision changed, read a candidate with
-  `read_type_revision`, and put it back with `restore_type_revision` using
-  the `version` it listed. Restoring never rewrites Page values, and options
-  added since that Pages or Views use stay on the Type.
+- To undo a Type change, such as a renamed option or a removed property, check `changes` in `list_type_revisions`, read a candidate with `read_type_revision`, and put it back with `restore_type_revision` using the current `version`. Restoring preserves the Type's current `defaultVisibility`, Page values and options still in use by Pages or Views.
 - `trash_pages` is reversible and takes sub-pages with it; restore with
   `patch_pages`. `trash_views` is reversible too: a trashed View keeps its
   filters and layout code, `list_views` with `deletionFilter: "trashed"`
