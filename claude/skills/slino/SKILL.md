@@ -117,7 +117,7 @@ Each call is a network round trip, so use as few as the task needs.
 
 - Before the first Page, Type or View write, call `start_change_group` with a short title describing the work, never the prompt or conversation. Use a fresh group for each user request in each workspace. Pass its `changeGroupId` on every create, patch, trash and revision restore for those objects. Each call saves immediately.
 - After the last write in each workspace, call `finish_change_group` once with the `workspaceId` and `changeGroupId` returned together by `start_change_group`. If a group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before making further changes.
-- Only when `finish_change_group` returns `review`, end your reply with one link per returned review: `[N pages changed in Slino](url)`. Use `review.pageCount` and `review.url` exactly. The changes are saved; don’t ask for approval. If asked how to review or undo changes without a link, point to the affected Page’s history (including Views) or Type history.
+- Only when `finish_change_group` returns `review`, end your reply with one Markdown link per review. Label it “N pages changed in Slino”, replacing N with that review’s `pageCount`, and use its `url` unchanged. The changes are saved; don’t ask for approval. If asked how to review or undo changes without a link, point to the affected Page’s history (including Views) or Type history.
 - Batch related changes into one `create_pages` or `patch_pages` call so they
   succeed or fail together.
 - Archive only when asked, never just because a Task is Done. Use `patch_pages`
@@ -143,8 +143,7 @@ Each call is a network round trip, so use as few as the task needs.
   `{type: "text", value: OPTION_ID}`, or a text list of IDs for multi-select.
   Add a missing choice to the Type with `patch_types` first.
 - Use a relation property when the link should show as a backlink, such as a
-  task's project. Use a body link `[title](/pages/PAGE_ID)` for a mention in
-  text.
+  task's project. To mention a Page in a body, link its title to `/pages/PAGE_ID` in Markdown.
 - Use a member property for people, such as an Assignee or Reviewer: send
   `{type: "member", value: USER_ID}`, or a member list, with user IDs from
   `list_workspaces`. Only current members can be set; people who left keep
@@ -193,7 +192,7 @@ the Task Type, holding their checklists.
 Change a **Sub-pages** View Slino added instead of adding another View of the
 same sub-pages.
 
-Views that list Pages default to `presentation.archiveFilter: "active"`. Use `"all"` to include archived Pages or `"archived"` for archived Pages only. Omitting the field in `patch_views` keeps the saved choice. Archived-only Views have no New action; omit creation forms because `slino.create` rejects with `VIEW_FILTER_CONFLICT`.
+For Views that list Pages, `archiveFilter` in `presentation` defaults to `"active"`. Use `"all"` to include archived Pages or `"archived"` for archived Pages only. Omitting the field in `patch_views` keeps the saved choice. Archived-only Views have no New action; omit creation forms because creating a Page there fails with `VIEW_FILTER_CONFLICT`.
 
 ## Custom Views (layout `generated`)
 
@@ -211,25 +210,20 @@ write HTML in `code` following that field's description.
 - Use `<slino-relation>` and `<slino-member>` for a result's relations and
   people, single or list. Slino searches eligible Pages beyond the results
   and current members, so the layout needs no directory or broader query.
-- For search, paging and complete totals in Slino, use `slino.query` as
-  described in `code`. `slino.summary` covers every match even when
-  `slino.truncated` says only some rows are loaded. Let people open the
-  original Pages behind each total by narrowing the query.
+- For search, paging and complete totals, use the `query` method on `slino` as described in `code`. Read totals from `summary`, which covers every match even when `truncated` is true. Let people narrow the query to open the Pages behind each total.
 - Keep controls in place as lists grow or shrink. Preserve the sections people
   opened or closed when switching modes. For slides, follow the full-screen
   centering example in the `code` description so inline sizing still works.
-- Use `<slino-page editable page="${page.id}"></slino-page>` to let people rename a result in Slino. For body edits, open the Page in its native editor.
+- To let people rename a result in Slino, add `editable` to `<slino-page>` and set its `page` attribute to the result’s ID. For body edits, open the Page in its native editor.
 - Keep other lasting changes in Page properties. Add them to the Type first, such as a Done checkbox or a Last reviewed date.
-- A layout's form can add a Page that matches the View with `slino.create`,
-  such as a quick capture or a dependent Task. The View's filters supply the
-  rest, so build the form from the values the View shows.
+- On form submission, use the `create` method on `slino` to add a matching Page, such as a dependent Task. Offer only values the View shows. Its filters supply the rest.
 - Set `properties` as well. Slino shows those columns as a table when the
   layout cannot run. In ChatGPT and Claude, `show_pages` can display the
   layout on its owning Page. The widget loads up to 500 matches automatically
   and says when more match. If 50 batches aren't enough, it shows a table
   with Load more. For a complete count, run `query_pages` with
   `viewId` and follow `nextCursor` until it is null. Layouts that need
-  `slino.query`, Page bodies, files, related Pages, members, viewer details or change history
+  the `query` method, Page bodies, files, related Pages, members, viewer details or change history
   use the table.
 - For in-chat edits, use `<slino-check>` or buttons that set one Select
   option on one result. Other kit fields display their values read-only.
@@ -317,9 +311,9 @@ People and agents discuss a Page in comment threads, apart from its content.
 - Before working on a Page with open threads, read them with
   `list_comments`; they often hold the request or its answer. With
   `mentioningMe` and `since`, the same call finds what people asked of you.
-- Put questions, review notes, and reports of finished work in `create_comments`, not in the body. Mention a member as `[@Name](/members/USER_ID)`, with IDs from `list_workspaces`.
+- Put questions, review notes, and reports of finished work in `create_comments`, not in the body. To mention a member, link `@Name` to `/members/USER_ID` in Markdown using the ID from `list_workspaces`.
 - For a Page, send `pageId` and `body`. To discuss one of its Views, add `viewId` from `list_views`. Omit `viewId` for the Page's own text tab.
-- For a passage, set `quote.text` to text that appears exactly once in the current body, as people read it without Markdown markup. Create and list the thread on the Page that owns the text. If another Page shows it through a linked View, you can include that `viewId` when creating the thread. In the result, `viewPageId` identifies the other Page.
+- For a passage, set the `text` field of `quote` to text that appears exactly once in the current body, as people read it without Markdown markup. Create and list the thread on the Page that owns the text. If another Page shows it through a linked View, you can include that `viewId` when creating the thread. In the result, `viewPageId` identifies the other Page.
 - Link a discussion with its `url` from `list_comments` or `create_comments`. If `viewName` remains but `viewId` is null, the View is no longer available for this thread. The link still opens the discussion.
 - When you finish what a thread asked, reply with just `threadId` and `body`, then resolve it with `patch_comments`. Leave other people's threads open unless asked.
 - `quoteFound: false` means the quoted text has since changed or gone.
