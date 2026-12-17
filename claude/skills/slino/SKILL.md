@@ -89,6 +89,7 @@ Each call is a network round trip, so use as few as the task needs.
 
 - Reuse what you already learned in this conversation: workspace, Type,
   option, and Page IDs. Don't list or query them again.
+- To navigate a branch, use `read_pages` with `outline: true` beside `workspaceId`. Follow the deepest relevant IDs with `hasSubPages: true` or an omitted body. For more children, pass the Page's `id` as `parentId` and its `nextCursor` as `cursor` to `query_pages` with `brief: true`. Omit both navigation flags for properties and Types.
 - Let the server filter. Use `typeId`, `propertyEquals`, `propertyContains`,
   `parentId`, `sort`, and a small `limit` instead of fetching broadly and
   filtering the results yourself.
@@ -105,18 +106,16 @@ Each call is a network round trip, so use as few as the task needs.
   events from your own connection so you don't react to your own edits. It
   keeps 30 days; on `CURSOR_EXPIRED`, query Pages by `updatedAt` and start
   again without a cursor.
-- Read bodies only when the task needs the text. Summaries and lists can use
-  `bodyPreview`; `read_pages` takes up to five Pages per call. For the full
-  text, pass each Page's `nextBodyOffset` back as its `bodyOffset` until
-  `nextBodyOffset` is null for that Page.
+- For summaries, use `bodyPreview` when it suffices. For full text, pass up to five Page IDs in `pages` to `read_pages`. Continue a long body with `{pageId, bodyOffset: nextBodyOffset}` in the same array until `nextBodyOffset` is null.
 - Make independent reads at the same time when your client allows it.
 - Trust write results. They return each Page's new `version` and `url`; use
   them for the next patch and your reply instead of querying again.
 
 ## Writing
 
-- Before the first Page, Type or View write, call `start_change_group` with a short title describing the work, never the prompt or conversation. Use a fresh group for each user request in each workspace. Pass its `changeGroupId` on every create, patch, trash and revision restore for those objects. Each call saves immediately.
-- After the last write in each workspace, call `finish_change_group` once with the `workspaceId` and `changeGroupId` returned together by `start_change_group`. If a group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before making further changes.
+- Before saving a value derived from the workspace, follow relevant links and branches for exceptions, replacements and dependencies. Check which records apply on the requested date. When citing evidence, use the ID of the Page that states the fact, even when its body came from a parent's outline.
+- Each Page, Type or View write saves immediately. By default, the user can review and undo each call separately in history.
+- Only when the user wants several calls reviewed together, call `start_change_group` with a short title, never the prompt or conversation. Pass its `changeGroupId` on each write for that request in that workspace, then call `finish_change_group` with the same `workspaceId` and `changeGroupId`. If the group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before writing again.
 - Only when `finish_change_group` returns `review`, end your reply with one Markdown link per review. Label it “N pages changed in Slino”, replacing N with that review’s `pageCount`, and use its `url` unchanged. The changes are saved; don’t ask for approval. If asked how to review or undo changes without a link, point to the affected Page’s history (including Views) or Type history.
 - Batch related changes into one `create_pages` or `patch_pages` call so they
   succeed or fail together.
@@ -379,9 +378,8 @@ Fix the cause and retry once; if it still fails, tell the user what failed.
   `viewId`, with `read_page_revision`, and put one back with
   `restore_page_revision`. Restoring adds a new revision and keeps everything
   after it. A `current` revision is its Page or View as it is now, so
-  restoring it fails with `REVISION_IS_CURRENT`. One client's edits in
-  quick succession share a revision, so an edit you just made may have no
-  earlier revision of its own to restore.
+  restoring it fails with `REVISION_IS_CURRENT`. Edits in the same explicit
+  change group can share a revision.
 - `list_page_revisions` also lists the Page's View revisions, each with its
   `viewId` and the View's current `version`; pass `viewId` to list one
   View's. To undo a View change, such as rewritten filters or a switched
