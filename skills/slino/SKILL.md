@@ -410,6 +410,7 @@ Fix the cause and retry once; if it still fails, tell the user what failed.
   Only a person can delete permanently, in Slino. When asked to delete
   permanently, say so, and don't trash Pages, Views, or Types instead unless
   the user asks.
+- If trashing a Type, removing a Select option, or restoring a Type revision returns `PERMISSION_DENIED`, report that Slino refused the change. Don't infer which Pages or Views exist from the refusal.
 - Confirm with the user before trashing Pages, Views, or Types, or restoring
   a revision, they did not explicitly name.
 
