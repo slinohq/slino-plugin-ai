@@ -143,6 +143,7 @@ Each call is a network round trip, so use as few as the task needs.
 - Use a Type when the user will have several Pages of the same kind, such as
   tasks, contacts, or books. Extend an existing Type instead of creating a
   similar one.
+- Give new Pages a fitting `emoji`. Copy the Type’s icon for recurring records. On edits, omit `emoji` unless asked to change it.
 - For automatic numbering, set `shortIdPrefix` on the Type with `create_types` or `patch_types`, not a property on each Page. Use 1–8 ASCII letters, stored uppercase. Set it to `null` to disable numbering.
 - Select values are option IDs from the Type definition, never labels: send
   `{type: "text", value: OPTION_ID}`, or a text list of IDs for multi-select.
