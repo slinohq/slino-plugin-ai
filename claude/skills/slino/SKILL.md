@@ -46,8 +46,7 @@ descriptions hold the exact rules; this skill covers how to use them well.
   meeting notes, or a team wiki. Once they pick, build it in one go: a Type
   with a few fields, a Page named for it, a View that suits it (a board
   by status, a calendar by date), and two or three example Pages they can
-  edit. Then link the Page and say they can open it in Slino or ask you for
-  changes.
+  edit. Tell them they can open the Page in Slino or ask you for changes.
 
 ## Moving notes from another app
 
@@ -114,8 +113,7 @@ Each call is a network round trip, so use as few as the task needs.
   again without a cursor.
 - For summaries, use `bodyPreview` when it suffices. For full text, pass up to five Page IDs in `pages` to `read_pages`. Continue a long body with `{pageId, bodyOffset: nextBodyOffset}` in the same array until `nextBodyOffset` is null.
 - Make independent reads at the same time when your client allows it.
-- Trust write results. They return each Page's new `version` and `url`; use
-  them for the next patch and your reply instead of querying again.
+- Trust write results. Reuse each Page's new `version` for the next patch and its `url` for links instead of querying again.
 
 ## Writing
 
@@ -236,7 +234,7 @@ write HTML in `code` following that field's description.
   use the table.
 - For in-chat edits, use `<slino-check>` or buttons that set one Select
   option on one result. Other kit fields display their values read-only.
-  Link the Page to open the full layout and submit creation forms in Slino.
+  Users can open the Page in Slino for the full layout and creation forms.
 - `list_views` returns `canEditPages: false` for a read-only connection.
   Even with a writable connection, keep individual View results with
   `canEdit: false` read-only. The kit does this for you. To
@@ -421,12 +419,16 @@ Fix the cause and retry once; if it still fails, tell the user what failed.
 
 ## Finishing
 
-If you changed one Page, link it. If you changed several, summarize the result
-and list the Pages only if asked. Use each Page’s `url` whenever you mention
-it. Use the count from `finish_change_group` only in the review link.
+In chats that support previews, make `show_pages` your last tool call in either case:
 
-Call `show_pages` only when the user asks to see, show, or preview Pages here
-in the chat, once at the end with the final Pages.
+- The user asks to see Pages in chat. `read_pages` alone shows them only to you.
+- You create something to use right away, even from existing material. Show the finished brief, runbook or tracker itself, not its supporting Pages or Tasks.
+
+Call `show_pages` once per request, after `finish_change_group` if used. If asked for several Pages, show up to 25 from one workspace together and link the rest. If asked for both a Page and its sub-page, pass only the parent’s ID and link the child in your reply. The widget hides descendants of included Pages.
+
+The widget includes **Open in Slino**. Confirm briefly without repeating the displayed Pages’ links or contents. Keep any separate review link and use its count only in that link.
+
+Skip previews for simple saves and edits unless asked. “Save the decisions from this chat” gets a Page link. “Mark these Tasks done” gets a summary. Without a preview, link a single Page using its `url` and list multiple Pages only if asked.
 
 ## Common requests
 
