@@ -156,6 +156,9 @@ Each call is a network round trip, so use as few as the task needs.
   the values they already had, and `show_pages` marks them `deactivated`. Setting someone notifies them, unless it's
   the person you act for. In View filters, the value `"me"` stands for
   whoever is viewing, so "Assignee is me" shows each person their own Pages.
+- For a linked Page's properties, use a filter leaf like `{field:"condition",key:"project",typeId:PROJECT_TYPE_ID,rule:{op:"and",conditions:[{field:"property",key:"status",operator:"equals",value:{type:"text",value:ACTIVE_OPTION_ID}}]}}`. Read the relation's target Type with `list_types` for its keys and option IDs. The rule tests one linked Page at a time. For lists, `match` is `"any"` (default), `"all"` or `"none"`. Set `includeEmpty:true` only to include Pages without links. Omit `key` to filter the Type itself.
+- For a named Condition, use `conditionId` from the Type instead of `rule`. Keep one-off rules inline. To share a definition, `patch_types` replaces the whole `conditions` array. Preserve other entries and reuse IDs on edits: every referencing filter follows the change. Each entry has a UUID `id`, a unique `name` and a `rule` with 1–20 property leaves, no relation traversal or Condition references.
+- Read Conditions with `list_types`, not from Page results. For `conditionsOmitted:true`, call `list_types` with `conditionsFor:{typeId,version,offset:0}`. Join the `conditionsJson` strings in order, passing `nextOffset` as `offset` until null, then parse once. Restart if the version changes. Never replace Conditions from a partial read.
 
 ## Text and Views on a Page
 
@@ -397,7 +400,8 @@ Fix the cause and retry once; if it still fails, tell the user what failed.
   it wasn't kept. `scope: "layout"` restores only layout code, and is the
   only scope for versions whose `view` is null. Restoring a Page revision
   never changes its Views, location, or archive state.
-- To undo a Type change, such as a renamed option or a removed property, check `changes` in `list_type_revisions`, read a candidate with `read_type_revision`, and put it back with `restore_type_revision` using the current `version`. Restoring preserves the Type's current `defaultVisibility`, Page values and options still in use by Pages or Views.
+- To undo a Type change, check `changes` in `list_type_revisions`, passing `nextBefore` as `before` for older revisions. `changeCount` in place of `changes` means the list was too large. Read the candidate by `id` with `read_type_revision` for all changes. Restore it with `restore_type_revision` using the current `version`. Restoring preserves the Type's current `defaultVisibility`, Page values and options still in use by Pages or Views.
+- For a large `read_type_revision` result, continue `conditionsJson` with `conditionsFrom` or `detailsJson` with `detailsFrom`. Pass `{toVersion:revision.toVersion,offset:nextOffset}` until `nextOffset` is null, then join and parse the strings once. `conditionsJson` holds the Conditions array. `detailsJson` holds `{type,changes}`, including `type.conditions`. If the revision changes, restart the read.
 - `trash_pages` is reversible and takes sub-pages with it; restore with
   `patch_pages`. `trash_views` is reversible too: a trashed View keeps its
   filters and layout code, `list_views` with `deletionFilter: "trashed"`
