@@ -27,7 +27,7 @@ descriptions hold the exact rules; this skill covers how to use them well.
    IDs. If you need a Type and the results do not include a suitable one, call
    `list_types` before creating a Type. Update an existing Page instead of
    creating a near duplicate.
-3. Follow the workspace’s existing structure. A Task can link to a Project through a relation and keep its own access. Create it under the Project when it should inherit the Project’s access.
+3. Respect the requested location and existing View filters. Otherwise create standalone Pages and collect them by Type and properties, such as a Task's Project relation. Nest actual parts like subtasks, or Pages that should inherit access and go to Trash with a parent. A View or relation grants no access.
 
 ## Page access
 
@@ -66,9 +66,9 @@ change the source.
 3. Show the plan before writing, fitted to Slino rather than copied from the
    old app. A Type is a kind of thing, such as Task or Book, never a folder,
    board, or project: reuse a Type the workspace has when it fits, and give
-   things of one kind one Type wherever they sat. A database, board, project,
-   or folder becomes a Page holding its items as sub-pages, with a table,
-   board, or calendar View when people will browse them. Statuses, lists,
+   things of one kind one Type wherever they sat. Preserve real hierarchies.
+   For a collection, show the records in a table, board, or calendar View
+   filtered by Type and any properties that distinguish it. Statuses, lists,
    sections, and tags become Select or multi-select options, a board's lists
    in order; dates stay dates; people become members only if they are in the
    workspace. A note in several collections gets a multi-select field rather
@@ -187,7 +187,7 @@ Pick each View's layout from what people do with the Pages:
 - `generated` (a Custom View) only for what these can't show, such as a
   checklist with progress, a drill, or a readiness board.
 
-For a launch tracker, create the Page with its shared decisions in the body,
+For a launch tracker whose Tasks should inherit team access, create the Page with its shared decisions in the body,
 then its **Launches** table with `create_views` before adding sub-pages. The
 body becomes the first tab, **Overview**. Filter the table by the parent Page
 and the Task Type: a View filtered by the parent stops Slino from adding its
@@ -426,15 +426,11 @@ in the chat, once at the end with the final Pages.
 
 ## Common requests
 
-- **Capture**: "save this" → one Page under the most fitting parent, with a
-  clear title, an emoji, and the content in clean Markdown.
-- **Task tracker**: reuse or create a Task Type with Status, Priority, and Due
-  date; create a Page with a board grouped by Status and a table sorted
-  by Due date, both filtered by the Task Type and the Page as parent; add the
-  tasks under it.
+- **Capture**: "save this" → one Page with a clear title, an emoji, and the content in clean Markdown.
+- **Task tracker**: reuse or create a Task Type with Status, Priority, and Due date. Show Tasks on a board grouped by Status and a table sorted by Due date. For one project, filter by its Project relation, or by parent for inherited access.
 - **Plan from a conversation**: a Page with the goal and decisions, and a
   sub-page per workstream. When its action items matter more than the
-  writing, build it like the launch tracker, with the goal and decisions on
+  writing, build it like the Task tracker, with the goal and decisions on
   its Overview.
 - **Review**: query Pages updated or due in the period, then summarize what
   changed, what is overdue, and what is next, linking each Page.
