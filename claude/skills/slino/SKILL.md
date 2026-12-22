@@ -298,9 +298,10 @@ file ID or to a built-in color or gradient by name, such as `blue` or `ocean`;
 
 ## The sidebar
 
-Below Favorites, members see only the Pages and Views they can open. Owners and admins arrange this list. In a team workspace they can add only workspace-wide Pages and their Views. Check `kind` in `list_workspaces`, regardless of member count.
+Below Favorites, members see only the Pages and Views they can open. Owners and admins arrange this list. Team members can too when the workspace allows it. Teams can add only workspace-wide Pages and their Views. Check `kind` in `list_workspaces`, regardless of member count.
 
-- Read it with `read_sidebar`. `canEdit` says whether you may change it.
+- Read it with `read_sidebar`. `canEdit` reports the member's permission.
+  The connection must also allow writes.
 - Change it with `patch_sidebar` only when the user asks for something to be
   in, or out of, the sidebar. Name each row by `pageId`, plus `viewId` for a
   View. Removing a row leaves the Page itself alone.
@@ -364,8 +365,8 @@ minutes. Your comments and edits never notify the person you act for.
 - `MEMBER_NOT_ACCESSIBLE`: notify only members, by the user IDs
   `list_workspaces` returns; `index` names the first one that isn't.
 - `PAGINATION_RESTART_REQUIRED`: query again without the cursor.
-- `PERMISSION_DENIED` from `patch_sidebar`: only owners and admins change the
-  sidebar. Tell the user and suggest they star the Page instead, which adds it
+- `PERMISSION_DENIED` from `patch_sidebar`: this workspace limits sidebar edits
+  to owners and admins. Suggest the user star the Page instead, which adds it
   to their own Favorites. `SIDEBAR_FULL`: ask which row to remove.
   `INVALID_SIDEBAR_ORDER`: read the sidebar again and list every row once.
 - `PLAN_LIMIT_REACHED`: the workspace's plan has no room for this. Don't
