@@ -94,6 +94,13 @@ Each call is a network round trip, so use as few as the task needs.
 
 - Reuse what you already learned in this conversation: workspace, Type,
   option, and Page IDs. Don't list or query them again.
+- For a decision, call `get_context` with `workspaceId` and a question in `query`, a starting `pageId`, or both. The starting Page is a hint. Use `filter` for a hard boundary. The tool returns excerpts from up to five Pages.
+- Semantic search can send `query` to Cloudflare Workers AI. If the user wants the question kept inside Slino, use `query_pages` or pass only a starting `pageId` to `get_context`.
+- If `coverageWarning` appears and evidence is missing, check recent edits with `query_pages` using `brief: true`, `sort: {field: "updatedAt", direction: "desc"}` and the same filters. Without a `filter`, include `includeSubPages: true`. Read likely sources with `read_pages`. If the evidence still doesn't turn up, explain the search gap and limit the conclusion to the Pages you checked.
+- Before applying a rule to a record, search again with `get_context` for exceptions and replacements. Use names and the relevant date from the record in a new `query` with the same filters. Omit `cursor` when changing the query. `nextCursor` continues the same ranking; a narrower query can reach beyond it when `truncated` is true.
+- Check which approved rule was in effect on the relevant date, including after an exception expires. A later edit or draft doesn't establish approval. For each requested value, check what the exception changes and what the rule still governs.
+- Read the source with `read_pages` if an excerpt omits a condition. For missing scope or units, omit `outline` to see `parentId` and follow it up the rule's branch within the requested scope. Check the parent before attributing a similarly titled Page to the record.
+- Link the record, applicable rule and any exception beside the claims they support. Use each source Page's full `url` in replies. If sources disagree, cite both and say what you couldn't verify.
 - To navigate a branch, use `read_pages` with `outline: true` beside `workspaceId`. Follow the deepest relevant IDs with `hasSubPages: true` or an omitted body. For more children, pass the Page's `id` as `parentId` and its `nextCursor` as `cursor` to `query_pages` with `brief: true`. Omit both navigation flags for properties and Types.
 - Let the server filter. Use `typeId`, `propertyEquals`, `propertyContains`,
   `parentId`, `sort`, and a small `limit` instead of fetching broadly and
