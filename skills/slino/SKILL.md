@@ -118,11 +118,8 @@ Each call is a network round trip, so use as few as the task needs.
 ## Writing
 
 - Before saving a value derived from the workspace, follow relevant links and branches for exceptions, replacements and dependencies. Check which records apply on the requested date. When citing evidence, use the ID of the Page that states the fact, even when its body came from a parent's outline.
-- Each Page, Type or View write saves immediately. By default, the user can review and undo each call separately in history.
-- Only when the user wants several calls reviewed together, call `start_change_group` with a short title, never the prompt or conversation. Pass its `changeGroupId` on each write for that request in that workspace, then call `finish_change_group` with the same `workspaceId` and `changeGroupId`. If the group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before writing again.
-- Only when `finish_change_group` returns `review`, end your reply with one Markdown link per review. Label it “N pages changed in Slino”, replacing N with that review’s `pageCount`, and use its `url` unchanged. The changes are saved; don’t ask for approval. If asked how to review or undo changes without a link, point to the affected Page’s history (including Views) or Type history.
-- Batch related changes into one `create_pages` or `patch_pages` call so they
-  succeed or fail together.
+- Batch related changes in one call when possible. A single Page, Type or View write already groups its changes for review and undo. Set `changeTitle` once beside `workspaceId` to name the intent, such as “Reschedule launch tasks”. Omit private details and the prompt.
+- If one request needs multiple Page, Type or View write calls in a workspace, call `start_change_group` before the first with a short title, never the prompt or conversation. Pass its `changeGroupId` on each write, then call `finish_change_group` once with the same `workspaceId` and `changeGroupId`. Each write saves immediately. If the group is closed or unavailable (`PERMISSION_DENIED`), stop and check with the user before writing again.
 - Archive only when asked, never just because a Task is Done. Use `patch_pages`
   with `archived: true` to archive or `archived: false` to unarchive each
   requested Page. Sub-pages stay as they are. Use `restore` only for trash.
@@ -365,6 +362,7 @@ minutes. Your comments and edits never notify the person you act for.
 - `MEMBER_NOT_ACCESSIBLE`: notify only members, by the user IDs
   `list_workspaces` returns; `index` names the first one that isn't.
 - `PAGINATION_RESTART_REQUIRED`: query again without the cursor.
+- `RESULT_TOO_LARGE` after a write: the changes may already be saved. Check what changed before retrying and send only missing edits in smaller batches.
 - `PERMISSION_DENIED` from `patch_sidebar`: this workspace limits sidebar edits
   to owners and admins. Suggest the user star the Page instead, which adds it
   to their own Favorites. `SIDEBAR_FULL`: ask which row to remove.
@@ -430,6 +428,8 @@ Call `show_pages` once per request, after `finish_change_group` if used. If aske
 The widget includes **Open in Slino**. Confirm briefly without repeating the displayed Pages’ links or contents. Keep any separate review link and use its count only in that link.
 
 Skip previews for simple saves and edits unless asked. “Save the decisions from this chat” gets a Page link. “Mark these Tasks done” gets a summary. Without a preview, link a single Page using its `url` and list multiple Pages only if asked.
+
+When a Page write or `finish_change_group` returns `review`, end prose replies with one Markdown link per review: `[N pages changed in Slino](url)`. Use `review.pageCount` for N and `review.url` unchanged. Don’t ask for approval. Without a link, the requester can still review and undo changes in Page history (including Views) or Type history.
 
 ## Common requests
 
