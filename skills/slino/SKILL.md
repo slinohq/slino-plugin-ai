@@ -263,8 +263,21 @@ write HTML in `code` following that field's description.
 - Fix or extend a layout with `codeEdits`, each `oldText` copied exactly from
   the saved code with enough around it to match once. Send all of `code`
   again only to replace most of the layout.
+- To show live data from another site, such as prices or a repository's open
+  issues, list that site's exact origin in `presentation.sites`, such as
+  `["https://api.github.com"]`, and `fetch` it from the layout. Requests to
+  undeclared sites fail, and viewers see the declared ones beside the View.
+  When the View shows someone private Pages, sites that other people added
+  stay off for them until they choose Turn on above the layout.
+  Declare only public APIs that allow any origin through CORS, because
+  requests carry `Origin: null`; leave `fetch` credentials at their default
+  so no cookies go with it. Use final URLs: Chrome blocks redirected
+  responses. Never put API keys or secrets in the code. Requests fail while
+  a site is off, offline, and in ChatGPT and Claude, so catch each failure
+  and still show the Pages without that data.
 - To change only settings such as `properties`, send `presentation` without
-  `code`; the View keeps its saved code.
+  `code` and `sites`; the View keeps its saved code and sites. Send
+  `sites: []` to remove them.
 - Each code write is its own View revision, and a View keeps the recent ones
   that fit in 2 MiB, up to 1,000. When a change breaks the layout or the
   user wants an earlier one, find it with `list_page_revisions` and the
