@@ -267,14 +267,17 @@ write HTML in `code` following that field's description.
   issues, list that site's exact origin in `presentation.sites`, such as
   `["https://api.github.com"]`, and `fetch` it from the layout. Requests to
   undeclared sites fail, and viewers see the declared ones beside the View.
-  When the View shows someone private Pages, sites that other people added
-  stay off for them until they choose Turn on above the layout.
+  When the View shows someone private Pages, its sites stay off for them,
+  including the user you act for, until they choose Turn on above the
+  layout. Tell the user so when you add a site.
   Declare only public APIs that allow any origin through CORS, because
   requests carry `Origin: null`; leave `fetch` credentials at their default
   so no cookies go with it. Use final URLs: Chrome blocks redirected
   responses. Never put API keys or secrets in the code. Requests fail while
   a site is off, offline, and in ChatGPT and Claude, so catch each failure
-  and still show the Pages without that data.
+  and still show the Pages. Put a short muted note such as "No live data"
+  where the value would be, not an error: a site is often off on the first
+  open, and Slino's line above the layout says so and turns it on.
 - To change only settings such as `properties`, send `presentation` without
   `code` and `sites`; the View keeps its saved code and sites. Send
   `sites: []` to remove them.
