@@ -33,8 +33,8 @@ You need a free Slino account. You can revoke a connection at any time from
 
 ## What it can do
 
-- Set up trackers as Pages with boards, tables, and calendars, and build App
-  Views: small apps on your Pages that you open in Slino.
+- Set up trackers as Pages with boards, tables, and calendars, and build
+  Custom Views, such as flashcards or a checklist with progress.
 - Search and read Pages and the files they reference.
 - Create and update Pages, Types, and saved Views.
 - See who changed a Page and restore an earlier version from its history.

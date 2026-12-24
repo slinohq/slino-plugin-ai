@@ -275,15 +275,16 @@ write HTML in `code` following that field's description.
   the saved code with enough around it to match once. Send all of `code`
   again only to replace most of the layout.
 - To show live data from another site, such as prices or a repository's open
-  issues, list that site's exact origin in `presentation.sites`, such as
-  `["https://api.github.com"]`, and `fetch` it from the layout. Requests to
-  undeclared sites fail, and viewers see the declared ones beside the View.
+  issues, list that site's exact HTTPS origin in the `sites` field of
+  `presentation`, following its description, and request it from the layout.
+  Requests to undeclared sites fail, and viewers see the declared ones beside
+  the View.
   When the View shows someone private Pages, its sites stay off for them,
   including the user you act for, until they choose Turn on above the
   layout. Tell the user so when you add a site.
   Declare only public APIs that allow any origin through CORS, because
-  requests carry `Origin: null`; leave `fetch` credentials at their default
-  so no cookies go with it. Use final URLs: Chrome blocks redirected
+  requests carry a null origin. Keep the default request options so no
+  cookies go with them. Use final URLs: Chrome blocks redirected
   responses. Never put API keys or secrets in the code. Requests fail while
   a site is off, offline, and in ChatGPT and Claude, so catch each failure
   and still show the Pages. Put a short muted note such as "No live data"
@@ -291,7 +292,7 @@ write HTML in `code` following that field's description.
   open, and Slino's line above the layout says so and turns it on.
 - To change only settings such as `properties`, send `presentation` without
   `code` and `sites`; the View keeps its saved code and sites. Send
-  `sites: []` to remove them.
+  an empty `sites` list to remove them.
 - Each code write is its own View revision, and a View keeps the recent ones
   that fit in 2 MiB, up to 1,000. When a change breaks the layout or the
   user wants an earlier one, find it with `list_page_revisions` and the

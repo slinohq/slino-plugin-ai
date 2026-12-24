@@ -22,9 +22,12 @@ const isObject = (value) => typeof value === "object" && value !== null && !Arra
 const ajv = new Ajv({ strict: false, allErrors: true })
 const plugin = readJson("plugin.json")
 const mcp = readJson("mcp.json")
+// OpenAI's settings sit in extensions, which the schema doesn't allow.
+const portableMcp = structuredClone(mcp)
+for (const server of Object.values(portableMcp.mcpServers ?? {})) delete server.extensions
 for (const [file, data] of [
   ["plugin.json", plugin],
-  ["mcp.json", mcp],
+  ["mcp.json", portableMcp],
 ]) {
   const schema = JSON.parse(readFileSync(new URL(`schemas/${file.replace(".json", ".schema.json")}`, import.meta.url)))
   const validate = ajv.compile(schema)
@@ -189,6 +192,9 @@ if (servers.length !== 1) fail(`mcp.json declares ${servers.length} MCP servers;
 for (const [name, server] of servers) {
   checkUrl(`mcp.json mcpServers.${name}.url`, server.url, 2048)
   if (Object.keys(server.headers ?? {}).length > 0) fail(`mcp.json mcpServers.${name}.headers must be empty; public submissions reject server headers`)
+  const auth = server.extensions?.["com.openai"]?.auth
+  if (auth?.type !== "oauth" || auth.client?.mode !== "cimd") fail(`mcp.json mcpServers.${name} must declare OAuth with a cimd client; OpenAI requires it in every ZIP`)
+  for (const key of ["authorizationUrl", "tokenUrl"]) checkUrl(`mcp.json mcpServers.${name} auth.${key}`, auth?.[key], 2048)
 }
 
 // Skills
