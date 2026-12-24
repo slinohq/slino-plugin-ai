@@ -151,6 +151,12 @@ Each call is a network round trip, so use as few as the task needs.
 - Select values are option IDs from the Type definition, never labels: send
   `{type: "text", value: OPTION_ID}`, or a text list of IDs for multi-select.
   Add a missing choice to the Type with `patch_types` first.
+- A Select's `defaultOptionId` is what new Pages start with. `create_pages`
+  fills it in when you omit that property, so set the property when the Page
+  belongs elsewhere, such as finished work in an import. To leave a Select
+  empty, remove it with `patch_pages` after creating the Page. Keep
+  `defaultOptionId` when sending `propertyDefinitions` back, or the default is
+  removed.
 - Use a relation property when the link should show as a backlink, such as a
   task's project. To mention a Page in a body, link its title to `/pages/PAGE_ID` in Markdown.
 - Use a member property for people, such as an Assignee or Reviewer: send
