@@ -95,6 +95,7 @@ Each call is a network round trip, so use as few as the task needs.
 - Reuse what you already learned in this conversation: workspace, Type,
   option, and Page IDs. Don't list or query them again.
 - For a decision, call `get_context` with `workspaceId` and a question in `query`, a starting `pageId`, or both. The starting Page is a hint. Use `filter` for a hard boundary. The tool returns excerpts from up to five Pages.
+- Compare the excerpts of all returned Pages before answering. The first result is not always the right one. Answer from the Page about the exact thing asked, not a similar one, and read it if you are unsure they are the same.
 - Semantic search can send `query` to Cloudflare Workers AI. If the user wants the question kept inside Slino, use `query_pages` or pass only a starting `pageId` to `get_context`.
 - If `coverageWarning` appears and evidence is missing, check recent edits with `query_pages` using `brief: true`, `sort: {field: "updatedAt", direction: "desc"}` and the same filters. Without a `filter`, include `includeSubPages: true`. Read likely sources with `read_pages`. If the evidence still doesn't turn up, explain the search gap and limit the conclusion to the Pages you checked.
 - Before applying a rule to a record, search again with `get_context` for exceptions and replacements. Use names and the relevant date from the record in a new `query` with the same filters. Omit `cursor` when changing the query. `nextCursor` continues the same ranking; a narrower query can reach beyond it when `truncated` is true.
