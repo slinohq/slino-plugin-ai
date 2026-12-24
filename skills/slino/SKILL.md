@@ -122,6 +122,7 @@ Each call is a network round trip, so use as few as the task needs.
 - For summaries, use `bodyPreview` when it suffices. For full text, pass up to five Page IDs in `pages` to `read_pages`. Continue a long body with `{pageId, bodyOffset: nextBodyOffset}` in the same array until `nextBodyOffset` is null.
 - Make independent reads at the same time when your client allows it.
 - Trust write results. Reuse each Page's new `version` for the next patch and its `url` for links instead of querying again.
+- When a large batch comes back with only the basics, such as IDs and versions, in input order, or `patch_sidebar` returns `omittedItems`, everything was saved and only the reply was shortened. Don't repeat the call.
 
 ## Writing
 
@@ -397,7 +398,7 @@ minutes. Your comments and edits never notify the person you act for.
 - `MEMBER_NOT_ACCESSIBLE`: notify only members, by the user IDs
   `list_workspaces` returns; `index` names the first one that isn't.
 - `PAGINATION_RESTART_REQUIRED`: query again without the cursor.
-- `RESULT_TOO_LARGE` after a write: the changes may already be saved. Check what changed before retrying and send only missing edits in smaller batches.
+- `RESULT_TOO_LARGE`: the content you asked to read doesn't fit. Narrow the query or read fewer Pages at once.
 - `PERMISSION_DENIED` from `patch_sidebar`: this workspace limits sidebar edits
   to owners and admins. Suggest the user star the Page instead, which adds it
   to their own Favorites. `SIDEBAR_FULL`: ask which row to remove.
