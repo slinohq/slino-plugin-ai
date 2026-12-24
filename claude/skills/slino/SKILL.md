@@ -227,6 +227,10 @@ write HTML in `code` following that field's description.
   opened or closed when switching modes. For slides, follow the full-screen
   centering example in the `code` description so inline sizing still works.
 - To let people rename a result in Slino, add `editable` to `<slino-page>` and set its `page` attribute to the result’s ID. For body edits, open the Page in its native editor.
+- To remember something for one person, such as a chosen tab or filter,
+  collapsed sections, a reading position or a best score, use the `save`
+  method and `saved` value on `slino`. It changes no Page and nobody else
+  sees it.
 - Keep other lasting changes in Page properties. Add them to the Type first, such as a Done checkbox or a Last reviewed date.
 - On form submission, use the `create` method on `slino` to add a matching Page, such as a dependent Task. Offer only values the View shows. Its filters supply the rest.
 - Set `properties` as well. Slino shows those columns as a table when the
