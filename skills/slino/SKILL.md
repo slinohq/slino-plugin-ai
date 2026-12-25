@@ -407,10 +407,27 @@ minutes. Your comments and edits never notify the person you act for.
   retry, and don't trash Pages or files to make room unless the user asks.
   Tell the user the limit and share the plans link from the message; only
   the workspace owner can change the plan, in Slino.
+- `REQUEST_ID_REUSED`: that `requestId` belongs to an earlier save with
+  different content. Send a new save with a new ID.
+- `ALREADY_SAVED`: the first try saved, but some of it was deleted since or you
+  lost access. Check what is left before saving again.
 - `UPLOAD_LINK_USED` from an upload link: the file already arrived; use its
   ID. `UPLOAD_LINK_INVALID`: the link expired; ask for a new one.
 
 Fix the cause and retry once; if it still fails, tell the user what failed.
+
+### No reply
+
+A call that times out or loses its connection may still have saved.
+
+- Give each `create_comments` and `notify_members` call its own new
+  `requestId`: a few words about it, then a random UUID. If no reply arrives,
+  send the identical call again with the same `requestId` within 24 hours.
+  Slino saves it once and returns the first result with `alreadySaved`.
+- For anything else you create, or after 24 hours, look for what the call
+  would have saved before sending it again.
+- An edit can't apply twice. If sending it again returns `VERSION_CONFLICT`,
+  read the Page: your change may already be there.
 
 ## Undoing and removing
 
