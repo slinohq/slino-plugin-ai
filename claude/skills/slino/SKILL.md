@@ -192,7 +192,7 @@ Pick each View's layout from what people do with the Pages:
 
 - `table` to compare properties; `list` to scan titles.
 - `board` to move Pages through a Select property such as Status, or between
-  people by a member property such as Assignee.
+  people by a member property such as Assignee. Set `presentation.showPageCover` to `true` to show existing Page covers on cards.
 - `calendar` for Pages with a date property, and an end date for spans.
 - `gallery` for Pages best recognized by an image or file.
 - `page` for another Page's writing beside the other tabs, such as a brief
