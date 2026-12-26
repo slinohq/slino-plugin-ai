@@ -376,6 +376,8 @@ minutes. Your comments and edits never notify the person you act for.
 
 ## When a call fails
 
+- `QUERY_BUSY`: wait at least `error.retryAfterSeconds` seconds and retry at most twice. Reduce parallel reads.
+- `QUERY_TIMEOUT`: narrow the date range or filter to one Type before retrying. Don't rewrite a shared View to work around a read error.
 - `VERSION_CONFLICT`: someone else changed the Page. Read it again, reapply
   your change to the new version, and tell the user if the edits overlapped.
 - `INVALID_PROPERTIES`: check the Type's property keys, kinds, and option IDs,
