@@ -179,6 +179,9 @@ writing came before the Views, last when you write a body onto a Page that
 already has Views. `kind` in results says which way a Page lays out; Slino
 sets it from the Views, and it is ignored when you send it.
 
+If `create_pages` returns `kind: "views"`, check `list_views` before adding
+tabs. The Type may already have supplied the View you need.
+
 - Write the notes, plans, runbooks, and checklists people read straight into
   the body.
 - Add Views when the sub-pages matter more than the writing, such as a
