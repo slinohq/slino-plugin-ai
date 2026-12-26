@@ -327,7 +327,8 @@ To show the user a file, use its `signedUrl` in your reply, never in a Page.
 
 When the user asks for a cover, set the Page's `cover` to an uploaded image's
 file ID or to a built-in color or gradient by name, such as `blue` or `ocean`;
-`null` removes it. Don't add covers on your own.
+`null` removes it. The image must be a JPEG, PNG, WebP, GIF, AVIF, or SVG, so
+convert a HEIC photo first. Don't add covers on your own.
 
 ## The sidebar
 
@@ -393,8 +394,9 @@ minutes. Your comments and edits never notify the person you act for.
 - `INVALID_COMMENT_QUOTE`: read the body again and quote text copied exactly
   from one paragraph or list item, longer if it appears more than once.
 - `VIEW_NOT_ACCESSIBLE` from `create_comments`: check `list_views` on the View's Page. A quote needs a linked View still showing the quoted Page, or no `viewId`.
-- `INVALID_COVER`: use a built-in cover name, or upload the image and use its
-  file ID; other files can't be covers.
+- `INVALID_COVER`: use a built-in cover name, or upload a JPEG, PNG, WebP, GIF,
+  AVIF, or SVG and use its file ID; other files, including HEIC, can't be
+  covers.
 - `MEMBER_NOT_ACCESSIBLE`: notify only members, by the user IDs
   `list_workspaces` returns; `index` names the first one that isn't.
 - `PAGINATION_RESTART_REQUIRED`: query again without the cursor.
