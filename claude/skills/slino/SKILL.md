@@ -27,7 +27,10 @@ descriptions hold the exact rules; this skill covers how to use them well.
    IDs. If you need a Type and the results do not include a suitable one, call
    `list_types` before creating a Type. Update an existing Page instead of
    creating a near duplicate.
-3. Respect the requested location and existing View filters. Otherwise create standalone Pages and collect them by Type and properties, such as a Task's Project relation. Nest actual parts like subtasks, or Pages that should inherit access and go to Trash with a parent. A View or relation grants no access.
+3. Respect the requested location and existing View filters. Otherwise choose where the content belongs:
+   - Keep short sections and checklists in the body when people read them together.
+   - Nest parts people open separately, such as a handbook's chapters or a Task's subtasks. New sub-pages inherit access by default and go to Trash with their parent.
+   - If a record should survive trashing the collection, keep it standalone. Use a Type for what it is, relations for what it belongs to and Views for where it appears. A View or relation grants no access.
 
 ## Page access
 
@@ -184,9 +187,7 @@ tabs. The Type may already have supplied the View you need.
 
 - Write the notes, plans, runbooks, and checklists people read straight into
   the body.
-- Add Views when the sub-pages matter more than the writing, such as a
-  project's tasks or a collection people browse, sort, or track, or for Pages
-  gathered from across the workspace. Don't add one for a single Page.
+- Add Views for collections people browse, sort or track. Don't add one for a single Page. Use properties for categories, statuses and dates instead of creating a Page for each group.
 - The Overview tab is a `page` View of the Page itself. Rename or reorder it
   with `patch_views`; it can't be moved to trash, and clearing the body hides
   it.
@@ -202,6 +203,8 @@ Pick each View's layout from what people do with the Pages:
   shared by several projects.
 - `generated` (a Custom View) only for what these can't show, such as a
   checklist with progress, a drill, or a readiness board.
+
+For a contact directory, create standalone Contact Pages and show them in a View filtered by Type. For a handbook, nest chapters under the handbook Page.
 
 For a launch tracker whose Tasks should inherit team access, create the Page with its shared decisions in the body,
 then its **Launches** table with `create_views` before adding sub-pages. The
@@ -495,15 +498,11 @@ When a Page write or `finish_change_group` returns `review`, end prose replies w
 
 - **Capture**: "save this" → one Page with a clear title, an emoji, and the content in clean Markdown.
 - **Task tracker**: reuse or create a Task Type with Status, Priority, and Due date. Show Tasks on a board grouped by Status and a table sorted by Due date. For one project, filter by its Project relation, or by parent for inherited access.
-- **Plan from a conversation**: a Page with the goal and decisions, and a
-  sub-page per workstream. When its action items matter more than the
-  writing, build it like the Task tracker, with the goal and decisions on
-  its Overview.
+- **Plan from a conversation**: put the goal and decisions in the body. Start each workstream with a heading. Nest a brief that needs its own Page. For independently tracked work, use the Task tracker with the plan on its Overview.
 - **Review**: query Pages updated or due in the period, then summarize what
   changed, what is overdue, and what is next, linking each Page.
 - **What changed**: "what did the AI change in my plan?" → list the Page's
   revisions, summarize who changed what and when, and offer to restore one.
   For a whole workspace, such as "what did my agents do today?", read
   `list_changes` with `since` and group the events by actor.
-- **Tidy up**: find untyped or misplaced Pages, propose the moves and Types,
-  and apply them once the user agrees.
+- **Tidy up**: check access and parent filters before proposing moves and Type changes. After approval, update affected Views, move the Pages and compare the results before and after with `query_pages` using each `viewId`.
