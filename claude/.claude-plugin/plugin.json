@@ -1,8 +1,8 @@
 {
   "name": "slino",
   "displayName": "Slino",
-  "version": "1.2.6",
-  "description": "Slino is the workspace for people and AI agents. Write and track anything in Pages, boards and Custom Views. Any AI can build and edit them with you.\n\nTurn conversations into notes and plans into project boards. Ask your AI to build a launch tracker, organize your reading list, or make a Custom View, such as flashcards from your study notes.\n\nYou and your AI work on the same Pages. Edit anything yourself, see who changed what, and undo any change.",
+  "version": "1.2.7",
+  "description": "Slino is the flexible workspace for people and AI agents. Organize knowledge, manage projects and build custom tools with your team and the AI agents you choose.\n\nTurn conversations into notes, meeting transcripts into assigned tasks and project plans into boards. Build a team wiki, manage a sales pipeline, plan your content calendar or create a course from your study materials.\n\nShape your workspace around the way you work. Start with a simple Page and grow it into a tracker, a dashboard or an interactive tool. Ask AI to build it for you, then change anything yourself.\n\nBring your work from one AI agent to another without moving or copying it. Your knowledge, projects and decisions stay in Slino, where you and your team can find them, review changes and undo mistakes.",
   "author": {
     "name": "Slino",
     "email": "support@slino.app",
