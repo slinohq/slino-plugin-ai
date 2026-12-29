@@ -193,8 +193,16 @@ for (const [name, server] of servers) {
   checkUrl(`mcp.json mcpServers.${name}.url`, server.url, 2048)
   if (Object.keys(server.headers ?? {}).length > 0) fail(`mcp.json mcpServers.${name}.headers must be empty; public submissions reject server headers`)
   const auth = server.extensions?.["com.openai"]?.auth
-  if (auth?.type !== "oauth" || auth.client?.mode !== "cimd") fail(`mcp.json mcpServers.${name} must declare OAuth with a cimd client; OpenAI requires it in every ZIP`)
-  for (const key of ["authorizationUrl", "tokenUrl"]) checkUrl(`mcp.json mcpServers.${name} auth.${key}`, auth?.[key], 2048)
+  if (auth?.type !== "oauth" || auth.client?.mode !== "cimd" || Object.keys(auth.client).length !== 1) fail(`mcp.json mcpServers.${name} must keep Slino's CIMD client`)
+  for (const key of ["authorizationUrl", "tokenUrl", "authorizationServerBase", "revocationUrl", "oidcConfigurationUrl", "oidcUserinfoEndpoint"]) checkUrl(`mcp.json mcpServers.${name} auth.${key}`, auth?.[key], 2048)
+  if (auth?.resource !== server.url || auth?.authorizationResponseIssParameterSupported !== true || auth?.oidcEnabled !== true) fail("Keep Slino's OAuth resource, issuer checks and OpenID Connect settings")
+  if (!Array.isArray(auth?.baseScopes) || auth.baseScopes.length !== 0) fail("Slino has no mandatory base scopes")
+  const pages = ["pages:read", "pages:write"]
+  for (const key of ["defaultScopes", "scopesSupported", "oidcScopesSupported"]) {
+    const expected = key === "oidcScopesSupported" ? ["openid", "profile", "email", "offline_access", ...pages] : pages
+    if (!Array.isArray(auth?.[key]) || auth[key].length !== expected.length || !expected.every(scope => auth[key].includes(scope))) fail(`Keep Slino's scopes in auth.${key}`)
+  }
+  if (!Array.isArray(auth?.tokenEndpointAuthMethodsSupported) || !auth.tokenEndpointAuthMethodsSupported.includes("private_key_jwt")) fail("Keep signed token requests available to ChatGPT")
 }
 
 // Skills
@@ -240,7 +248,7 @@ for (const entry of readdirSync(root, { recursive: true, withFileTypes: true }))
 
 if (errors.length > 0) {
   for (const error of errors) console.error(`✗ ${error}`)
-  console.error(`\n${errors.length} problem(s) would block the OpenAI submission.`)
+  console.error(`\n${errors.length} local package check(s) failed.`)
   process.exit(1)
 }
 console.log(`✔ OpenAI package checks passed: ${plugin.name} ${plugin.version}, ${skillNames.size} skill(s), 5 positive and 3 negative review cases.`)
