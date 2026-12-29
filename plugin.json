@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "slino",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Slino is the workspace for people and AI agents. Write and track anything in Pages, boards and Custom Views. Any AI can build and edit them with you.\n\nTurn conversations into notes and plans into project boards. Ask your AI to build a launch tracker, organize your reading list, or make a Custom View, such as flashcards from your study notes.\n\nYou and your AI work on the same Pages. Edit anything yourself, see who changed what, and undo any change.",
   "author": {
     "name": "Slino",
