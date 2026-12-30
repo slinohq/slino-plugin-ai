@@ -154,7 +154,9 @@ Each call is a network round trip, so use as few as the task needs.
 - Short IDs share one workspace sequence. Leave `shortIdPrefix` out of Type writes unless asked to change automatic numbering. Owners and admins can select a Type with the workspace prefix or deselect it with `null`. For a new prefix or an All Pages rule, use Workspace settings → Short IDs. Changing Type never changes a Page’s number.
 - Select values are option IDs from the Type definition, never labels: send
   `{type: "text", value: OPTION_ID}`, or a text list of IDs for multi-select.
-  Add a missing choice to the Type with `patch_types` first.
+  Match labels within that property ignoring case. Reuse the matching ID, or
+  add a missing choice to the Type with `patch_types` first. Leave existing
+  duplicates unchanged on unrelated edits.
 - A Select's `defaultOptionId` is what new Pages start with. `create_pages`
   fills it in when you omit that property, so set the property when the Page
   belongs elsewhere, such as finished work in an import. To leave a Select
