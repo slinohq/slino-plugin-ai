@@ -4,22 +4,9 @@ Use one `/mcp` endpoint for trees, independent collections and specialized reads
 
 ## New branches with create_pages
 
-Keep sections read together in Markdown. Use `children` when each part needs its own address and should inherit the parent's access and go to Trash with it. For example, create a handbook with separately opened chapters:
+Keep sections read together in Markdown. Use `children` when each part opens separately and should inherit the parent's access and go to Trash with it. For a handbook with a separately opened chapter, pass `workspaceId`, a fresh `requestId` and this `pages` array:
 
-```json
-{
-  "workspaceId": "WORKSPACE_ID",
-  "requestId": "handbook-RANDOM_UUID",
-  "pages": [
-    {
-      "title": "Handbook",
-      "emoji": "📘",
-      "body": "## Purpose\nHow we work together.",
-      "children": [{ "title": "First week", "emoji": "👋" }]
-    }
-  ]
-}
-```
+`[{"title":"Handbook","emoji":"📘","body":"How we work together.","children":[{"title":"First week","emoji":"👋"}]}]`
 
 The call creates the whole tree atomically, up to 100 total Pages and 10 new levels. `requestId` is required for trees and optional for flat batches. Root entries may name an already saved `parentId`; nested children cannot have `parentId` or `position`. Omit child `visibility` or use `inherit`; children cannot choose a different audience. Receipts are flattened depth-first: parent, its descendants, then the next sibling. Reuse their saved IDs and versions instead of assuming there is one receipt per root.
 
@@ -35,43 +22,14 @@ Use this only for a new directory of independent records, not chapters sharing a
 - Optional: host `body`, and `visibility: "workspace" | "private"` applying to the host and all new records. When omitted, normal creation defaults apply independently; never infer access from the host.
 - Choose exactly one Type source: `typeId` plus `expectedTypeVersion` for an existing Type, or `type: {name, pluralName, emoji, fields?}` to create one. Reusing a Type does not edit it.
 - Each new field is `{key, label, kind, options?, default?}`. Supported kinds are `text`, `number`, `boolean`, `date`, `select` and `multi_select`. Choice `options` are an array of labels; `default`, when used for a choice field, is one option label.
-- Optional `newRecords` has up to 99 entries: `{title, emoji, body?, properties?}`. Properties are keyed by field **label**, not key, and use plain values or choice labels: `{"Email":"lee@example.com","Status":"Active","Tags":["Partner"]}`. Field and choice labels are trimmed and matched case-insensitively. Ambiguous labels require ordinary tools with explicit keys and IDs; do not guess.
+- Optional `newRecords` has up to 99 entries: `{title, emoji, body?, properties?}`. Properties are keyed by field **label**, not key, and use plain values or choice labels: `{"City":"Rome","Status":"Active","Tags":["Partner"]}`. Field and choice labels are trimmed and matched case-insensitively. Ambiguous labels require ordinary tools with explicit keys and IDs; do not guess.
 - Omit `view` for a table, or pass `{layout, properties?, groupBy?, dateProperty?}`. Layout is `table`, `list`, `gallery`, `board` or `calendar`. `properties` is an array of field labels. A board requires `groupBy` naming a single-select field; a calendar requires `dateProperty` naming a date field. Omit both on other layouts.
 
-Example: a new Contacts directory with a new Contact Type and one independent record:
+For a private Contacts directory with a new Contact Type and one independent record, pass `workspaceId`, a fresh `requestId`, `title: "Contacts"`, `emoji: "📇"`, `visibility: "private"` and these three fields in one call:
 
-```json
-{
-  "workspaceId": "WORKSPACE_ID",
-  "requestId": "contacts-RANDOM_UUID",
-  "title": "Contacts",
-  "emoji": "📇",
-  "visibility": "private",
-  "type": {
-    "name": "Contact",
-    "pluralName": "Contacts",
-    "emoji": "👤",
-    "fields": [
-      { "key": "email", "label": "Email", "kind": "text" },
-      {
-        "key": "status",
-        "label": "Status",
-        "kind": "select",
-        "options": ["Active", "Inactive"],
-        "default": "Active"
-      }
-    ]
-  },
-  "view": { "layout": "table", "properties": ["Email", "Status"] },
-  "newRecords": [
-    {
-      "title": "Lee",
-      "emoji": "👤",
-      "properties": { "Email": "lee@example.com", "Status": "Active" }
-    }
-  ]
-}
-```
+- `type`: `{"name":"Contact","pluralName":"Contacts","emoji":"👤","fields":[{"key":"city","label":"City","kind":"text"},{"key":"status","label":"Status","kind":"select","options":["Active","Inactive"],"default":"Active"}]}`
+- `view`: `{"layout":"table","properties":["City","Status"]}`
+- `newRecords`: `[{"title":"Lee","emoji":"👤","properties":{"City":"Rome","Status":"Active"}}]`
 
 The atomic result contains `host`, `type`, `view` and `newRecords` receipts. The host is untyped and top-level; new records are also top-level, not its children. Its one Type-only View shows active accessible matches at every depth, including matching existing Pages. It has no subset filter. Trashing or sharing the host does not trash or share the records. Type metadata is workspace-wide even when the host and records are private; keep private content out of Type names and field definitions.
 
@@ -83,14 +41,9 @@ Both tree creation and collection creation accept `changeGroupId` and `changeTit
 
 Put `workspaceId` outside `request`; put `operation` and the selected read's other arguments inside it. This dispatches one read, not a batch, and returns the original result plus `operation`.
 
-```json
-{
-  "workspaceId": "WORKSPACE_ID",
-  "request": { "operation": "read_page_access", "pageId": "PAGE_ID" }
-}
-```
+For example, check who can read a Page with `{"workspaceId":"WORKSPACE_ID","request":{"operation":"read_page_access","pageId":"PAGE_ID"}}`.
 
-Use these names as `request.operation` even if the client also lists them as tools: `read_page_access`, `read_sidebar`, `list_comments`, `list_changes`, `list_page_revisions`, `read_page_revision`, `list_view_revisions`, `read_view_revision`, `list_type_revisions` and `read_type_revision`. Each keeps its original arguments, pagination and access checks. For files, call `read_files` directly.
+Set `operation` inside `request` to one of these names even if the client also lists them as tools: `read_page_access`, `read_sidebar`, `list_comments`, `list_changes`, `list_page_revisions`, `read_page_revision`, `list_view_revisions`, `read_view_revision`, `list_type_revisions` and `read_type_revision`. Each keeps its original arguments, pagination and access checks. For files, call `read_files` directly.
 
 ## Older catalog fallback
 
