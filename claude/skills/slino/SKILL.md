@@ -14,12 +14,12 @@ Slino is a workspace that people browse and edit while you keep it organized. Ev
    The result includes the full Types of the Pages it returns, with option IDs. If you need a Type and the results do not include a suitable one, call `list_types` before creating a Type. Update an existing Page instead of creating a near duplicate.
 3. Respect the requested location and existing View filters. Otherwise choose the least structure people need:
    - Keep sections, workstreams and checklists in the body. Give an item its own Page when it needs a link or individual tracking.
-   - Use `create_pages.children` for parts that inherit access and go to Trash with their parent, such as a handbook's chapters or a Task's subtasks.
+   - Use `children` in `create_pages` for parts that inherit access and go to Trash with their parent, such as a handbook's chapters or a Task's subtasks.
    - Use `create_collection` for a new directory of independent records: Contacts survive trashing the directory. Reuse a Type for what each record is, relations for what it belongs to and Views for where it appears. A View or relation grants no access.
 
 ## Trees, collections and specialized reads
 
-Use the same `/mcp` connection for all tools. Read [Organization operations](reference/organization.md) for tree and collection examples, specialized read arguments and older catalogs. If your client exposes only this file, see the [public MCP guide](https://slino.app/docs/mcp#organization).
+Use the same Slino connection for all tools. Read [Organization operations](reference/organization.md) for tree and collection examples, specialized read arguments and older catalogs. If only this file is available, follow the connected tools’ schemas and the rules below.
 
 - `create_pages` accepts nested `children`. A tree requires `requestId`; flat creation keeps it optional. Limit a call to 100 total Pages and 10 new levels. Children have no `parentId` or `position` and only inherit visibility. Receipts are depth-first, not just root input order.
 - `create_collection` creates a new untyped host, one Type-only View and optional new independent records, all top-level. Check duplicates and omit existing records from `newRecords`. For existing tabs or subsets use `create_views` or `patch_views`; to add to an existing View, inspect its filters and use `create_pages`.
@@ -64,7 +64,7 @@ change the source.
    workspace. A note in several collections gets a multi-select field rather
    than one Type per collection. Name what won't come across, such as
    formulas, automations, recurrence, or comments.
-4. Create Types first, then use `create_pages.children` for new branches in batches of up to 100 total Pages and 10 new levels, or flat batches under saved parents. Set relations in a second pass, once both sides exist.
+4. Create Types first, then use `create_pages` with `children` for new branches in batches of up to 100 total Pages and 10 new levels, or flat batches under saved parents. Set relations in a second pass, once both sides exist.
 5. Give each imported Page a text `source` property, which shows as Source,
    holding its original URL or file path. Before creating, list the Pages
    that already have one with `query_pages` and
@@ -103,7 +103,7 @@ Each call is a network round trip, so use as few as the task needs.
   also sets `today` when you omit it, instead of reading history or using
   `updatedAt`.
 - To act on changes across a workspace, such as picking up Tasks whose Status
-  moved to review, call `inspect_workspace` with `request.operation: "list_changes"` and `propertyKeys` or `typeIds` inside `request`. Keep
+  moved to review, call `inspect_workspace` with `operation: "list_changes"` and `propertyKeys` or `typeIds` inside `request`. Keep
   its `cursor`, and pass it on the next run to read only newer changes. Each
   event carries the property values before and after and its `actor`; skip
   events from your own connection so you don't react to your own edits. It
@@ -144,7 +144,7 @@ Each call is a network round trip, so use as few as the task needs.
   Match labels within that property ignoring case. Reuse the matching ID, or
   add a missing choice to the Type with `patch_types` first. Leave existing
   duplicates unchanged on unrelated edits.
-  In `create_collection` only, record properties use field labels and plain values, including choice labels; see [Organization operations](reference/organization.md).
+  In `create_collection` only, record properties use field labels and plain values, including choice labels, such as `{"Status":"Active"}`.
 - A Select's `defaultOptionId` is what new Pages start with. `create_pages`
   fills it in when you omit that property, so set the property when the Page
   belongs elsewhere, such as finished work in an import. To leave a Select
@@ -186,7 +186,7 @@ Pick each View's layout from what people do with the Pages:
 
 - `table` to compare properties; `list` to scan titles.
 - `board` to move Pages through a Select property such as Status, or between
-  people by a member property such as Assignee. Set `presentation.showPageCover` to `true` to show existing Page covers on cards.
+  people by a member property such as Assignee. Set `showPageCover` to `true` in `presentation` to show existing Page covers on cards.
 - `calendar` for Pages with a date property, and an end date for spans.
 - `gallery` for Pages best recognized by an image or file.
 - `page` for another Page's writing beside the other tabs, such as a brief
@@ -369,7 +369,7 @@ minutes. Your comments and edits never notify the person you act for.
 
 ## When a call fails
 
-- `QUERY_BUSY`: wait at least `error.retryAfterSeconds` seconds and retry at most twice. Reduce parallel reads.
+- `QUERY_BUSY`: wait at least the number of seconds in `retryAfterSeconds` from the error and retry at most twice. Reduce parallel reads.
 - `QUERY_TIMEOUT`: narrow the date range or filter to one Type before retrying. Don't rewrite a shared View to work around a read error.
 - `VERSION_CONFLICT`: someone else changed the Page. Read it again, reapply
   your change to the new version, and tell the user if the edits overlapped.
@@ -429,7 +429,7 @@ A call that times out or loses its connection may still have saved.
 
 ## Undoing and removing
 
-Read history with `inspect_workspace`. Put each `list_*_revisions` or `read_*_revision` name in `request.operation` and its IDs and pagination fields beside it. Restores are separate write tools.
+Read history with `inspect_workspace`. Inside `request`, set `operation` to the `list_*_revisions` or `read_*_revision` name and put its IDs and pagination fields beside it. Restores are separate write tools.
 
 - Page history keeps a Page's recent revisions, as many as fit in 10 MiB and
   up to 1,000, counted apart for agents and people, plus any the user named.
@@ -451,7 +451,7 @@ Read history with `inspect_workspace`. Put each `list_*_revisions` or `read_*_re
   only scope for versions whose `view` is null. Restoring a Page revision
   never changes its Views, location, or archive state.
 - To undo a Type change, check `changes` in `list_type_revisions`, passing `nextBefore` as `before` for older revisions. `changeCount` in place of `changes` means the list was too large. Read the candidate by `id` with `read_type_revision` for all changes. Restore it with `restore_type_revision` using the current `version`. Restoring preserves the Type's current `defaultVisibility`, Page values and options still in use by Pages or Views.
-- For a large `read_type_revision` result, continue `conditionsJson` with `conditionsFrom` or `detailsJson` with `detailsFrom`. Pass `{toVersion:revision.toVersion,offset:nextOffset}` until `nextOffset` is null, then join and parse the strings once. `conditionsJson` holds the Conditions array. `detailsJson` holds `{type,changes}`, including `type.conditions`. If the revision changes, restart the read.
+- For a large `read_type_revision` result, continue `conditionsJson` with `conditionsFrom` or `detailsJson` with `detailsFrom`. In each continuation, copy `toVersion` from the revision and set `offset` to `nextOffset`. When `nextOffset` is null, join and parse the strings once. `conditionsJson` holds the Conditions array. `detailsJson` holds `{type,changes}`, including `conditions` inside `type`. If the revision changes, restart the read.
 - `trash_pages` is reversible and takes sub-pages with it; restore with
   `patch_pages`. `trash_views` is reversible too: a trashed View keeps its
   filters and layout code, `list_views` with `deletionFilter: "trashed"`
@@ -482,7 +482,7 @@ The widget includes **Open in Slino**. Confirm briefly without repeating the dis
 
 Skip previews for simple saves and edits unless asked. “Save the decisions from this chat” gets a Page link. “Mark these Tasks done” gets a summary. Without a preview, link a single Page using its `url` and list multiple Pages only if asked.
 
-When a Page write or `finish_change_group` returns `review`, end prose replies with one Markdown link per review: `[N pages changed in Slino](url)`. Use `review.pageCount` for N and `review.url` unchanged. Don’t ask for approval. Without a link, the requester can still review and undo changes in Page history (including Views) or Type history.
+When a Page write or `finish_change_group` returns `review`, end prose replies with one Markdown link per review. Label it “N pages changed in Slino” using `pageCount` from `review` for N and its `url` unchanged as the target. Don’t ask for approval. Without a link, the requester can still review and undo changes in Page history (including Views) or Type history.
 
 ## Common requests
 
