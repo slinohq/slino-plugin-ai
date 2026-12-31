@@ -19,13 +19,17 @@ Slino is a workspace that people browse and edit while you keep it organized. Ev
 
 ## Trees, collections and specialized reads
 
-Use the same Slino connection for all tools. Read [Organization operations](reference/organization.md) for tree and collection examples, specialized read arguments and older catalogs. If only this file is available, follow the connected tools’ schemas and the rules below.
+Use the same Slino connection for all tools. Follow the schemas your client exposes.
 
-- `create_pages` accepts nested `children`. A tree requires `requestId`; flat creation keeps it optional. Limit a call to 100 total Pages and 10 new levels. Children have no `parentId` or `position` and only inherit visibility. Receipts are depth-first, not just root input order.
-- `create_collection` creates a new untyped host, one Type-only View and optional new independent records, all top-level. Check duplicates and omit existing records from `newRecords`. For existing tabs or subsets use `create_views` or `patch_views`; to add to an existing View, inspect its filters and use `create_pages`.
+- `create_pages` accepts nested `children`. For a handbook with a separate chapter, pass `workspaceId`, a fresh `requestId` and `pages: [{"title":"Handbook","emoji":"📘","children":[{"title":"First week","emoji":"👋"}]}]`. A tree requires `requestId`; flat creation keeps it optional. Limit a call to 100 total Pages and 10 new levels. Children have no `parentId` or `position` and only inherit visibility. Receipts are depth-first: parent, descendants, then the next sibling.
+- `create_collection` creates an untyped directory Page, one View and up to 99 independent top-level records. The View shows all accessible active Pages of the Type at every depth. Check for duplicates and omit existing records from `newRecords`. For tabs or subsets use `create_views` or `patch_views`; to add to an existing View, inspect its filters and use `create_pages`.
+- Pass `workspaceId`, `requestId`, `title` and `emoji` for the directory, with an optional `body`. An explicit `visibility` applies to the directory and new records; otherwise each uses its own defaults. Sharing or trashing the directory leaves records alone. Keep private information out of workspace-wide Type and field names.
+- Reuse a Type with `typeId` and `expectedTypeVersion`, or supply a new `type`. For a Contacts directory, use `type: {"name":"Contact","pluralName":"Contacts","emoji":"👤","fields":[{"key":"status","label":"Status","kind":"select","options":["Active","Inactive"]}]}` and `newRecords: [{"title":"Lee","emoji":"👤","properties":{"Status":"Active"}}]`. Use field and choice labels here. If labels are ambiguous, use ordinary Page tools with explicit keys and IDs.
+- Omit `view` for a table. In `view`, use field labels for `properties`, a single Select label for `groupBy` on a board, or a date field label for `dateProperty` on a calendar. Reuse the `host`, `type`, `view` and `newRecords` receipts.
 - Both composite writes are atomic and accept `changeGroupId` and `changeTitle`. Retry identical calls with the same `requestId` within 24 hours even after the group closes; never reopen a group or use a fresh ID merely because the reply was lost.
-- For tracked items, set an actual typed Status property on each record, including subtasks; a heading or prose label is not a Status. If the field is added later, read the records and Type, then backfill only missing values with `patch_pages`, `expectedVersion` and `expectedTypeVersion`. On conflict, reread and preserve corrections. Verify using a property filter, not the prose or a single example.
+- For tracked items, set an actual typed Status property on each record, including subtasks; a heading or prose label is not a Status. If the field is added later, read the records and Type, then backfill only missing values with `patch_pages`, `expectedVersion` and `expectedTypeVersion`. On conflict, reread and preserve corrections. Verify with `query_pages` in the intended scope, including an `empty` Status filter to catch omissions.
 - For access, sidebar, comments, changes and history, call `inspect_workspace` once per read. Pass `workspaceId` outside `request` and the operation and its arguments inside. Only if the catalog lacks `inspect_workspace`, call the listed operation directly with `workspaceId` and its arguments. Use `read_files` directly for files.
+- On older clients without `children`, create parents first and pass their saved IDs as `parentId` in later batches. If flat creation lacks `requestId`, check for saved Pages before retrying. Without `create_collection`, reuse or create a Type, save the untyped directory and standalone records with `create_pages`, then use `create_views` for a View filtered only by Type. Group related writes for review; only individual calls are atomic.
 
 ## Page access
 
@@ -144,7 +148,6 @@ Each call is a network round trip, so use as few as the task needs.
   Match labels within that property ignoring case. Reuse the matching ID, or
   add a missing choice to the Type with `patch_types` first. Leave existing
   duplicates unchanged on unrelated edits.
-  In `create_collection` only, record properties use field labels and plain values, including choice labels, such as `{"Status":"Active"}`.
 - A Select's `defaultOptionId` is what new Pages start with. `create_pages`
   fills it in when you omit that property, so set the property when the Page
   belongs elsewhere, such as finished work in an import. To leave a Select
@@ -417,10 +420,7 @@ Fix the cause and retry once; if it still fails, tell the user what failed.
 
 A call that times out or loses its connection may still have saved.
 
-- Give each `create_comments`, `notify_members`, tree `create_pages` and `create_collection` call its own new
-  `requestId`: a few words about it, then a random UUID. If no reply arrives,
-  send the identical call again with the same `requestId` within 24 hours.
-  Slino saves it once and returns the first result with `alreadySaved`.
+- Give each `create_comments`, `notify_members`, tree `create_pages` and `create_collection` call its own new `requestId`: a few words about it, then a random UUID. If no reply arrives, send the identical call again with the same `requestId` within 24 hours. Slino saves it once and returns the first result with `alreadySaved`.
 - Flat `create_pages` also accepts an optional `requestId`; supply it when available. Tree and collection retries work even after their change group closes. Inspect an `ALREADY_SAVED` result or error before attempting another create.
 - For anything else you create, or after 24 hours, look for what the call
   would have saved before sending it again.
