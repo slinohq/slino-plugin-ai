@@ -5,51 +5,39 @@ description: Saves conversations as notes in Slino, turns plans into tasks, buil
 
 # Working in Slino
 
-Slino is a workspace that people browse and edit while you keep it organized.
-Everything is a Page. A Type gives recurring Pages a shape. A View is a tab
-on a Page. It shows one Page's writing or the results of a saved query as a
-table, board, list, gallery, calendar, or Custom View. The tools and their
-descriptions hold the exact rules; this skill covers how to use them well.
+Slino is a workspace that people browse and edit while you keep it organized. Everything is a Page. A Type gives recurring Pages a shape. A View is a tab on a Page. It shows one Page's writing or the results of a saved query as a table, board, list, gallery, calendar, or Custom View. The tools and their descriptions hold the exact rules; this skill covers how to use them well.
 
 ## Before you write
 
-1. Call `list_workspaces` once and reuse the result. If the user names a
-   workspace, use it. If it is unavailable, the user may not belong to it or
-   may have left it out of this connection, which they can change under
-   Connections in Slino's settings; say so and ask where to work before
-   making changes. With no named workspace, use the only available
-   one, or search for the subject with `query_pages` and use the workspace
-   with related Pages. If that still leaves a choice, prefer the workspace
-   where the user is the only member (`memberCount` is 1). Ask if you still
-   cannot pick one. Name the workspace you used in your reply.
+1. Call `list_workspaces` once and reuse the result. If the user names a workspace, use it. If it is unavailable, the user may not belong to it or may have left it out of this connection, which they can change under Connections in Slino's settings; say so and ask where to work before making changes. With no named workspace, use the only available one, or search for the subject with `query_pages` and use the workspace with related Pages. If that still leaves a choice, prefer the workspace where the user is the only member (`memberCount` is 1). Ask if you still cannot pick one. Name the workspace you used in your reply.
 2. Look before creating. For a short ID like `SLI-123`, `sli123` or `#123`, even at the start of a branch name or PR title, call `query_pages` with `shortId` instead of `search`. It checks every depth, including earlier IDs (`matchedShortId`). Use the returned `id` for reads, edits, and relations, and `shortId` for the current label. For a subject, use `search`.
-   The result includes the full Types of the Pages it returns, with option
-   IDs. If you need a Type and the results do not include a suitable one, call
-   `list_types` before creating a Type. Update an existing Page instead of
-   creating a near duplicate.
-3. Respect the requested location and existing View filters. Otherwise choose where the content belongs:
-   - Keep short sections and checklists in the body when people read them together.
-   - Nest parts people open separately, such as a handbook's chapters or a Task's subtasks. New sub-pages inherit access by default and go to Trash with their parent.
-   - If a record should survive trashing the collection, keep it standalone. Use a Type for what it is, relations for what it belongs to and Views for where it appears. A View or relation grants no access.
+   The result includes the full Types of the Pages it returns, with option IDs. If you need a Type and the results do not include a suitable one, call `list_types` before creating a Type. Update an existing Page instead of creating a near duplicate.
+3. Respect the requested location and existing View filters. Otherwise choose the least structure people need:
+   - Keep sections, workstreams and checklists in the body. Give an item its own Page when it needs a link or individual tracking.
+   - Use `create_pages.children` for parts that inherit access and go to Trash with their parent, such as a handbook's chapters or a Task's subtasks.
+   - Use `create_collection` for a new directory of independent records: Contacts survive trashing the directory. Reuse a Type for what each record is, relations for what it belongs to and Views for where it appears. A View or relation grants no access.
+
+## Trees, collections and specialized reads
+
+Use the same `/mcp` connection for all tools. Read [Organization operations](reference/organization.md) for tree and collection examples, specialized read arguments and older catalogs. If your client exposes only this file, see the [public MCP guide](https://slino.app/docs/mcp#organization).
+
+- `create_pages` accepts nested `children`. A tree requires `requestId`; flat creation keeps it optional. Limit a call to 100 total Pages and 10 new levels. Children have no `parentId` or `position` and only inherit visibility. Receipts are depth-first, not just root input order.
+- `create_collection` creates a new untyped host, one Type-only View and optional new independent records, all top-level. Check duplicates and omit existing records from `newRecords`. For existing tabs or subsets use `create_views` or `patch_views`; to add to an existing View, inspect its filters and use `create_pages`.
+- Both composite writes are atomic and accept `changeGroupId` and `changeTitle`. Retry identical calls with the same `requestId` within 24 hours even after the group closes; never reopen a group or use a fresh ID merely because the reply was lost.
+- For tracked items, set an actual typed Status property on each record, including subtasks; a heading or prose label is not a Status. If the field is added later, read the records and Type, then backfill only missing values with `patch_pages`, `expectedVersion` and `expectedTypeVersion`. On conflict, reread and preserve corrections. Verify using a property filter, not the prose or a single example.
+- For access, sidebar, comments, changes and history, call `inspect_workspace` once per read. Pass `workspaceId` outside `request` and the operation and its arguments inside. Only if the catalog lacks `inspect_workspace`, call the listed operation directly with `workspaceId` and its arguments. Use `read_files` directly for files.
 
 ## Page access
 
-- To check who can read or edit a Page, call `read_page_access` with `workspaceId` and `pageId`. For `audience: "workspace"`, every member can edit. For `"restricted"`, match the `userId` values in `grants` to members from `list_workspaces`. `ownerId` identifies the owner. A link, assignment or sidebar entry grants nothing.
-- In `create_pages`, omit `visibility` to use the defaults. Top-level Pages use the Type's `defaultVisibility` or, for `"default"` or no Type, the workspace's `defaultVisibility` from `list_workspaces`. Create the parent first, then use its `id` as each sub-page's `parentId`. Sub-pages inherit the parent's access regardless of Type.
+- To check who can read or edit a Page, call `inspect_workspace` with `request: {operation: "read_page_access", pageId}`. For `audience: "workspace"`, every member can edit. For `"restricted"`, match the `userId` values in `grants` to members from `list_workspaces`. `ownerId` identifies the owner. A link, assignment or sidebar entry grants nothing.
+- In `create_pages`, omit `visibility` to use the defaults. Top-level Pages use the Type's `defaultVisibility` or, for `"default"` or no Type, the workspace's `defaultVisibility` from `list_workspaces`. Use `children` for new nested Pages; use `parentId` to create under a saved parent. Sub-pages inherit the parent's access regardless of Type.
 - When the user specifies the audience, set `visibility` per new Page: `"private"` for only them, `"workspace"` for everyone in the workspace, or `"inherit"` with a parent. Under a restricted parent, only inheritance is available. If that audience doesn't fit, ask where to create the Page instead.
 - Moving a Page or changing its Type preserves its audience. Only people in Slino can change existing access or set Type and workspace defaults.
 
 ## A new workspace
 
-- With no workspace at all, ask the user to open Slino in a browser, which
-  sets one up, then try again; you can't create workspaces.
-- When the user wants to start but the workspace has no Pages yet, or they ask
-  what Slino can do, offer to set up one thing they will keep there, from
-  what you know of them: a reading list, a side project's tasks, a job search,
-  meeting notes, or a team wiki. Once they pick, build it in one go: a Type
-  with a few fields, a Page named for it, a View that suits it (a board
-  by status, a calendar by date), and two or three example Pages they can
-  edit. Tell them they can open the Page in Slino or ask you for changes.
+- With no workspace at all, ask the user to open Slino in a browser, which sets one up, then try again; you can't create workspaces.
+- When the user wants to start but the workspace has no Pages yet, or they ask what Slino can do, offer to set up one thing they will keep there, from what you know of them: a reading list, a side project's tasks, a job search, meeting notes, or a team wiki. Once they pick, choose a tree or independent collection as above, with a few typed fields, a suitable View and two or three example records. Tell them they can open the Page in Slino or ask you for changes.
 
 ## Moving notes from another app
 
@@ -76,8 +64,7 @@ change the source.
    workspace. A note in several collections gets a multi-select field rather
    than one Type per collection. Name what won't come across, such as
    formulas, automations, recurrence, or comments.
-4. Create Types first, then parents before their sub-pages, in batches of up
-   to 100 Pages. Set relations in a second pass, once both sides exist.
+4. Create Types first, then use `create_pages.children` for new branches in batches of up to 100 total Pages and 10 new levels, or flat batches under saved parents. Set relations in a second pass, once both sides exist.
 5. Give each imported Page a text `source` property, which shows as Source,
    holding its original URL or file path. Before creating, list the Pages
    that already have one with `query_pages` and
@@ -116,7 +103,7 @@ Each call is a network round trip, so use as few as the task needs.
   also sets `today` when you omit it, instead of reading history or using
   `updatedAt`.
 - To act on changes across a workspace, such as picking up Tasks whose Status
-  moved to review, call `list_changes` with `propertyKeys` or `typeIds`, keep
+  moved to review, call `inspect_workspace` with `request.operation: "list_changes"` and `propertyKeys` or `typeIds` inside `request`. Keep
   its `cursor`, and pass it on the next run to read only newer changes. Each
   event carries the property values before and after and its `actor`; skip
   events from your own connection so you don't react to your own edits. It
@@ -152,11 +139,12 @@ Each call is a network round trip, so use as few as the task needs.
   similar one.
 - Choose an `emoji` for each new Page’s subject, not its Type or status. For example, use 🔐 for sign-in or 📊 for analytics. Use `null` only if none fits. On edits, omit `emoji` unless asked to change it.
 - Short IDs share one workspace sequence. Leave `shortIdPrefix` out of Type writes unless asked to change automatic numbering. Owners and admins can select a Type with the workspace prefix or deselect it with `null`. For a new prefix or an All Pages rule, use Workspace settings → Short IDs. Changing Type never changes a Page’s number.
-- Select values are option IDs from the Type definition, never labels: send
+- In ordinary `create_pages` and `patch_pages`, Select values are option IDs from the Type definition, not labels: send
   `{type: "text", value: OPTION_ID}`, or a text list of IDs for multi-select.
   Match labels within that property ignoring case. Reuse the matching ID, or
   add a missing choice to the Type with `patch_types` first. Leave existing
   duplicates unchanged on unrelated edits.
+  In `create_collection` only, record properties use field labels and plain values, including choice labels; see [Organization operations](reference/organization.md).
 - A Select's `defaultOptionId` is what new Pages start with. `create_pages`
   fills it in when you omit that property, so set the property when the Page
   belongs elsewhere, such as finished work in an import. To leave a Select
@@ -304,8 +292,7 @@ write HTML in `code` following that field's description.
   an empty `sites` list to remove them.
 - Each code write is its own View revision, and a View keeps the recent ones
   that fit in 2 MiB, up to 1,000. When a change breaks the layout or the
-  user wants an earlier one, find it with `list_page_revisions` and the
-  View's `viewId`, read it with `read_view_revision`, which returns long
+  user wants an earlier one, use `inspect_workspace` with `list_view_revisions` for the Page and View IDs, then `read_view_revision`, which returns long
   code in parts like `list_views`, and put it back with
   `restore_view_revision` instead of rewriting it.
 
@@ -342,7 +329,7 @@ convert a HEIC photo first. Don't add covers on your own.
 
 Below Favorites, members see only the Pages and Views they can open. Owners and admins arrange this list. Team members can too when the workspace allows it. Teams can add only workspace-wide Pages and their Views. Check `kind` in `list_workspaces`, regardless of member count.
 
-- Read it with `read_sidebar`. `canEdit` reports the member's permission.
+- Read it with `inspect_workspace` and `request: {operation: "read_sidebar"}`. `canEdit` reports the member's permission.
   The connection must also allow writes.
 - Change it with `patch_sidebar` only when the user asks for something to be
   in, or out of, the sidebar. Name each row by `pageId`, plus `viewId` for a
@@ -358,14 +345,12 @@ Below Favorites, members see only the Pages and Views they can open. Owners and 
 People and agents discuss a Page in comment threads, apart from its content.
 `read_pages` reports each Page's `openThreadCount`.
 
-- Before working on a Page with open threads, read them with
-  `list_comments`; they often hold the request or its answer. With
-  `mentioningMe` and `since`, the same call finds what people asked of you.
+- Before working on a Page with open threads, call `inspect_workspace` with `{"workspaceId":"WORKSPACE_ID","request":{"operation":"list_comments","pageId":"PAGE_ID"}}`. Read the thread that holds the request or its answer. For mentions across the workspace, replace `pageId` inside `request` with `mentioningMe: true` and `since`.
 - Put questions, review notes, and reports of finished work in `create_comments`, not in the body. To mention a member, link `@Name` to `/members/USER_ID` in Markdown using the ID from `list_workspaces`.
 - For a Page, send `pageId` and `body`. To discuss one of its Views, add `viewId` from `list_views`. Omit `viewId` for the Page's own text tab.
 - For a passage, set the `text` field of `quote` to text that appears exactly once in the current body, as people read it without Markdown markup. Create and list the thread on the Page that owns the text. If another Page shows it through a linked View, you can include that `viewId` when creating the thread. In the result, `viewPageId` identifies the other Page.
-- Link a discussion with its `url` from `list_comments` or `create_comments`. If `viewName` remains but `viewId` is null, the View is no longer available for this thread. The link still opens the discussion.
-- When you finish what a thread asked, reply with just `threadId` and `body`, then resolve it with `patch_comments`. Leave other people's threads open unless asked.
+- Link a discussion with the thread's `url`. If `viewName` remains but `viewId` is null, the View is no longer available for this thread. The link still opens the discussion.
+- When you finish what a thread asked, reply with `create_comments` using just `threadId` and `body` in the comment item. Resolve it with `patch_comments` unless asked to leave it open. Leave other people's threads open unless asked.
 - `quoteFound: false` means the quoted text has since changed or gone.
 - `omittedComments` counts comments left out of a long thread so the result
   fits; it keeps the first comment and as many of the latest as fit.
@@ -432,10 +417,11 @@ Fix the cause and retry once; if it still fails, tell the user what failed.
 
 A call that times out or loses its connection may still have saved.
 
-- Give each `create_comments` and `notify_members` call its own new
+- Give each `create_comments`, `notify_members`, tree `create_pages` and `create_collection` call its own new
   `requestId`: a few words about it, then a random UUID. If no reply arrives,
   send the identical call again with the same `requestId` within 24 hours.
   Slino saves it once and returns the first result with `alreadySaved`.
+- Flat `create_pages` also accepts an optional `requestId`; supply it when available. Tree and collection retries work even after their change group closes. Inspect an `ALREADY_SAVED` result or error before attempting another create.
 - For anything else you create, or after 24 hours, look for what the call
   would have saved before sending it again.
 - An edit can't apply twice. If sending it again returns `VERSION_CONFLICT`,
@@ -443,9 +429,11 @@ A call that times out or loses its connection may still have saved.
 
 ## Undoing and removing
 
+Read history with `inspect_workspace`. Put each `list_*_revisions` or `read_*_revision` name in `request.operation` and its IDs and pagination fields beside it. Restores are separate write tools.
+
 - Page history keeps a Page's recent revisions, as many as fit in 10 MiB and
   up to 1,000, counted apart for agents and people, plus any the user named.
-  To see or undo what changed, call
+  To see or undo what changed, use the operation
   `list_page_revisions`, read the Page's candidates, those without a
   `viewId`, with `read_page_revision`, and put one back with
   `restore_page_revision`. Restoring adds a new revision and keeps everything
@@ -500,11 +488,11 @@ When a Page write or `finish_change_group` returns `review`, end prose replies w
 
 - **Capture**: "save this" → one Page with a clear title, an emoji, and the content in clean Markdown.
 - **Task tracker**: reuse or create a Task Type with Status, Priority, and Due date. Show Tasks on a board grouped by Status and a table sorted by Due date. For one project, filter by its Project relation, or by parent for inherited access.
-- **Plan from a conversation**: put the goal and decisions in the body. Start each workstream with a heading. Nest a brief that needs its own Page. For independently tracked work, use the Task tracker with the plan on its Overview.
+- **Plan from a conversation**: put the goal, decisions and workstream notes in the plan's body. Show individually tracked actions in a View on that same Page. Create a separate tracker Page only if asked.
 - **Review**: query Pages updated or due in the period, then summarize what
   changed, what is overdue, and what is next, linking each Page.
 - **What changed**: "what did the AI change in my plan?" → list the Page's
   revisions, summarize who changed what and when, and offer to restore one.
   For a whole workspace, such as "what did my agents do today?", read
-  `list_changes` with `since` and group the events by actor.
+  `inspect_workspace` with `request: {operation: "list_changes", since}` and group the events by actor.
 - **Tidy up**: check access and parent filters before proposing moves and Type changes. After approval, update affected Views, move the Pages and compare the results before and after with `query_pages` using each `viewId`.
