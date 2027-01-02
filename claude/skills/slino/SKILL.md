@@ -28,12 +28,12 @@ Use the same Slino connection for all tools. Follow the schemas your client expo
 - Omit `view` for a table. In `view`, use field labels for `properties`, a single Select label for `groupBy` on a board, or a date field label for `dateProperty` on a calendar. Reuse the `host`, `type`, `view` and `newRecords` receipts.
 - Both composite writes are atomic and accept `changeGroupId` and `changeTitle`. Retry identical calls with the same `requestId` within 24 hours even after the group closes; never reopen a group or use a fresh ID merely because the reply was lost.
 - For tracked items, set an actual typed Status property on each record, including subtasks; a heading or prose label is not a Status. If the field is added later, read the records and Type, then backfill only missing values with `patch_pages`, `expectedVersion` and `expectedTypeVersion`. On conflict, reread and preserve corrections. Verify with `query_pages` in the intended scope, including an `empty` Status filter to catch omissions.
-- For access, sidebar, comments, changes and history, call `inspect_workspace` once per read. Pass `workspaceId` outside `request` and the operation and its arguments inside. Only if the catalog lacks `inspect_workspace`, call the listed operation directly with `workspaceId` and its arguments. Use `read_files` directly for files.
+- If the catalog lacks `list_revisions` and `read_revision`, use its separate list and read tools for Page, View and Type history with the same IDs.
 - On older clients without `children`, create parents first and pass their saved IDs as `parentId` in later batches. If flat creation lacks `requestId`, check for saved Pages before retrying. Without `create_collection`, reuse or create a Type, save the untyped directory and standalone records with `create_pages`, then use `create_views` for a View filtered only by Type. Group related writes for review; only individual calls are atomic.
 
 ## Page access
 
-- To check who can read or edit a Page, call `inspect_workspace` with `request: {operation: "read_page_access", pageId}`. For `audience: "workspace"`, every member can edit. For `"restricted"`, match the `userId` values in `grants` to members from `list_workspaces`. `ownerId` identifies the owner. A link, assignment or sidebar entry grants nothing.
+- To check who can read or edit a Page, call `read_page_access` with its `pageId`. For `audience: "workspace"`, every member can edit. For `"restricted"`, match the `userId` values in `grants` to members from `list_workspaces`. `ownerId` identifies the owner. A link, assignment or sidebar entry grants nothing.
 - In `create_pages`, omit `visibility` to use the defaults. Top-level Pages use the Type's `defaultVisibility` or, for `"default"` or no Type, the workspace's `defaultVisibility` from `list_workspaces`. Use `children` for new nested Pages; use `parentId` to create under a saved parent. Sub-pages inherit the parent's access regardless of Type.
 - When the user specifies the audience, set `visibility` per new Page: `"private"` for only them, `"workspace"` for everyone in the workspace, or `"inherit"` with a parent. Under a restricted parent, only inheritance is available. If that audience doesn't fit, ask where to create the Page instead.
 - Moving a Page or changing its Type preserves its audience. Only people in Slino can change existing access or set Type and workspace defaults.
@@ -107,7 +107,7 @@ Each call is a network round trip, so use as few as the task needs.
   also sets `today` when you omit it, instead of reading history or using
   `updatedAt`.
 - To act on changes across a workspace, such as picking up Tasks whose Status
-  moved to review, call `inspect_workspace` with `operation: "list_changes"` and `propertyKeys` or `typeIds` inside `request`. Keep
+  moved to review, call `list_changes` with `propertyKeys` or `typeIds`. Keep
   its `cursor`, and pass it on the next run to read only newer changes. Each
   event carries the property values before and after and its `actor`; skip
   events from your own connection so you don't react to your own edits. It
@@ -295,7 +295,7 @@ write HTML in `code` following that field's description.
   an empty `sites` list to remove them.
 - Each code write is its own View revision, and a View keeps the recent ones
   that fit in 2 MiB, up to 1,000. When a change breaks the layout or the
-  user wants an earlier one, use `inspect_workspace` with `list_view_revisions` for the Page and View IDs, then `read_view_revision`, which returns long
+  user wants an earlier one, call `list_revisions` with the `pageId` and `viewId`, then `read_revision`, which returns long
   code in parts like `list_views`, and put it back with
   `restore_view_revision` instead of rewriting it.
 
@@ -332,7 +332,7 @@ convert a HEIC photo first. Don't add covers on your own.
 
 Below Favorites, members see only the Pages and Views they can open. Owners and admins arrange this list. Team members can too when the workspace allows it. Teams can add only workspace-wide Pages and their Views. Check `kind` in `list_workspaces`, regardless of member count.
 
-- Read it with `inspect_workspace` and `request: {operation: "read_sidebar"}`. `canEdit` reports the member's permission.
+- Read it with `read_sidebar`. `canEdit` reports the member's permission.
   The connection must also allow writes.
 - Change it with `patch_sidebar` only when the user asks for something to be
   in, or out of, the sidebar. Name each row by `pageId`, plus `viewId` for a
@@ -348,7 +348,7 @@ Below Favorites, members see only the Pages and Views they can open. Owners and 
 People and agents discuss a Page in comment threads, apart from its content.
 `read_pages` reports each Page's `openThreadCount`.
 
-- Before working on a Page with open threads, call `inspect_workspace` with `{"workspaceId":"WORKSPACE_ID","request":{"operation":"list_comments","pageId":"PAGE_ID"}}`. Read the thread that holds the request or its answer. For mentions across the workspace, replace `pageId` inside `request` with `mentioningMe: true` and `since`.
+- Before working on a Page with open threads, call `list_comments` with its `pageId`. Read the thread that holds the request or its answer. For mentions across the workspace, replace `pageId` with `mentioningMe: true` and `since`.
 - Put questions, review notes, and reports of finished work in `create_comments`, not in the body. To mention a member, link `@Name` to `/members/USER_ID` in Markdown using the ID from `list_workspaces`.
 - For a Page, send `pageId` and `body`. To discuss one of its Views, add `viewId` from `list_views`. Omit `viewId` for the Page's own text tab.
 - For a passage, set the `text` field of `quote` to text that appears exactly once in the current body, as people read it without Markdown markup. Create and list the thread on the Page that owns the text. If another Page shows it through a linked View, you can include that `viewId` when creating the thread. In the result, `viewPageId` identifies the other Page.
@@ -429,29 +429,29 @@ A call that times out or loses its connection may still have saved.
 
 ## Undoing and removing
 
-Read history with `inspect_workspace`. Inside `request`, set `operation` to the `list_*_revisions` or `read_*_revision` name and put its IDs and pagination fields beside it. Restores are separate write tools.
+Read history with `list_revisions`, then `read_revision`. Pass `pageId` for a Page and its Views, `pageId` and `viewId` for one View, or `typeId` alone for a Type. Each kind has its own restore tool.
 
 - Page history keeps a Page's recent revisions, as many as fit in 10 MiB and
   up to 1,000, counted apart for agents and people, plus any the user named.
-  To see or undo what changed, use the operation
-  `list_page_revisions`, read the Page's candidates, those without a
-  `viewId`, with `read_page_revision`, and put one back with
+  To see or undo what changed, pass `pageId`
+  to `list_revisions`, read the Page's candidates, those without a
+  `viewId`, with `read_revision`, and put one back with
   `restore_page_revision`. Restoring adds a new revision and keeps everything
   after it. A `current` revision is its Page or View as it is now, so
   restoring it fails with `REVISION_IS_CURRENT`. Edits in the same explicit
   change group can share a revision.
-- `list_page_revisions` also lists the Page's View revisions, each with its
-  `viewId` and the View's current `version`; pass `viewId` to list one
+- A Page's history also lists its View revisions, each with its
+  `viewId` and the View's current `version`; add `viewId` to list one
   View's. To undo a View change, such as rewritten filters or a switched
-  layout, read it with `read_view_revision` and restore its
+  layout, read it with its `viewId` and restore its
   `previousRevisionId` with `restore_view_revision` using `scope: "view"`,
   which puts back its name, icon, filters, sort, and presentation and
   changes nothing else. A null `previousRevisionId` means the version before
   it wasn't kept. `scope: "layout"` restores only layout code, and is the
   only scope for versions whose `view` is null. Restoring a Page revision
   never changes its Views, location, or archive state.
-- To undo a Type change, check `changes` in `list_type_revisions`, passing `nextBefore` as `before` for older revisions. `changeCount` in place of `changes` means the list was too large. Read the candidate by `id` with `read_type_revision` for all changes. Restore it with `restore_type_revision` using the current `version`. Restoring preserves the Type's current `defaultVisibility`, Page values and options still in use by Pages or Views.
-- For a large `read_type_revision` result, continue `conditionsJson` with `conditionsFrom` or `detailsJson` with `detailsFrom`. In each continuation, copy `toVersion` from the revision and set `offset` to `nextOffset`. When `nextOffset` is null, join and parse the strings once. `conditionsJson` holds the Conditions array. `detailsJson` holds `{type,changes}`, including `conditions` inside `type`. If the revision changes, restart the read.
+- To undo a Type change, check `changes` in `list_revisions` for its `typeId`, passing `nextBefore` as `before` for older revisions. `changeCount` in place of `changes` means the list was too large. Read the candidate by `id` with `read_revision` for all changes. Restore it with `restore_type_revision` using the current `version`. Restoring preserves the Type's current `defaultVisibility`, Page values and options still in use by Pages or Views.
+- For a large Type revision, continue `conditionsJson` with `conditionsFrom` or `detailsJson` with `detailsFrom`. In each continuation, copy `toVersion` from the revision and set `offset` to `nextOffset`. When `nextOffset` is null, join and parse the strings once. `conditionsJson` holds the Conditions array. `detailsJson` holds `{type,changes}`, including `conditions` inside `type`. If the revision changes, restart the read.
 - `trash_pages` is reversible and takes sub-pages with it; restore with
   `patch_pages`. `trash_views` is reversible too: a trashed View keeps its
   filters and layout code, `list_views` with `deletionFilter: "trashed"`
@@ -493,6 +493,6 @@ When a Page write or `finish_change_group` returns `review`, end prose replies w
   changed, what is overdue, and what is next, linking each Page.
 - **What changed**: "what did the AI change in my plan?" → list the Page's
   revisions, summarize who changed what and when, and offer to restore one.
-  For a whole workspace, such as "what did my agents do today?", read
-  `inspect_workspace` with `request: {operation: "list_changes", since}` and group the events by actor.
+  For a whole workspace, such as "what did my agents do today?", call
+  `list_changes` with `since` and group the events by actor.
 - **Tidy up**: check access and parent filters before proposing moves and Type changes. After approval, update affected Views, move the Pages and compare the results before and after with `query_pages` using each `viewId`.
