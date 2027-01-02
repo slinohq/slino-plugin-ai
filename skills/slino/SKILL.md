@@ -349,7 +349,7 @@ People and agents discuss a Page in comment threads, apart from its content.
 `read_pages` reports each Page's `openThreadCount`.
 
 - Before working on a Page with open threads, call `list_comments` with its `pageId`. Read the thread that holds the request or its answer. For mentions across the workspace, replace `pageId` with `mentioningMe: true` and `since`.
-- Put questions, review notes, and reports of finished work in `create_comments`, not in the body. To mention a member, link `@Name` to `/members/USER_ID` in Markdown using the ID from `list_workspaces`.
+- Put questions, review notes, and reports of finished work in `create_comments`, not in the body. To mention a member, link `@Name` to `/members/USER_ID` in Markdown using the ID from `list_workspaces`. It lists up to 100 members per workspace; if `memberCount` is higher and someone is missing, call it again with `member` set to their name or user ID.
 - For a Page, send `pageId` and `body`. To discuss one of its Views, add `viewId` from `list_views`. Omit `viewId` for the Page's own text tab.
 - For a passage, set the `text` field of `quote` to text that appears exactly once in the current body, as people read it without Markdown markup. Create and list the thread on the Page that owns the text. If another Page shows it through a linked View, you can include that `viewId` when creating the thread. In the result, `viewPageId` identifies the other Page.
 - Link a discussion with the thread's `url`. If `viewName` remains but `viewId` is null, the View is no longer available for this thread. The link still opens the discussion.
